@@ -11,3 +11,6 @@ bot/subscribers.json
 
 # personal dev helper (names a private host)
 sync-test.sh
+# Vercel project link and its token file (local only)
+.vercel
+.env*
