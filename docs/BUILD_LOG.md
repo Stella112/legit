@@ -73,3 +73,9 @@
 - Tests: `go test` (VPS) ok, including every Legit function tagged in source; gofmt and go vet clean. All six generated Go SDKs compiled and vetted inside the gno module (vet exit 0). `node --test tools/abigen/qeval.test.mjs` 4/4. Bot: tsc clean, 9/9. Gno: core, bounty, swap tests ok and lint clean after the comment changes.
 - Live (Onyx): MCP `core_GetReceipt R10` returns the named receipt (Amount 20000, Via swap/v1); `core_Stats` returns {sold 2, clones 1, paid 2, ...}; TS `batchInfo("AMX-2412")` returns Product "Amoxicillin 500mg (sample)", Count 16.
 - Regenerated `generated/` and `bot/sdk` from Onyx. Known: Onyx's registry build predates its tags, and Onyx swap lacks `@gas`; both are fixed by the mainnet deploy, then `tools/generate.sh mainnet`.
+
+## 2026-12-15 22:45 UTC: new landing page
+
+- site/index.html rebuilt with its own stylesheet (site/landing.css); the dashboard keeps style.css. Layout: floating pill nav, large hero with selection-box words, a QR box that hands off to the checker, a live ticker, a dark showcase holding the live R10 receipt, problem cards, the checker, a module list with one panel at a time (keyboard arrows), Why Gno.land, architecture, live links, demo steps, limits, dark footer.
+- Fonts self-hosted (Inter Tight variable, IBM Plex Mono; SIL OFL, licences in site/fonts/), so the page still loads nothing from third parties.
+- Tested locally: R10 card and counters load live, sample checks (sold, clone) correct, hero box runs a sample, tabs switch, no console errors, no horizontal overflow at 375px, light and dark.

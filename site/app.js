@@ -51,11 +51,63 @@ async function liveStats() {
   try {
     const md = await qrender("");
     const m = /\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|/.exec(md);
-    if (!m) return;
+    if (!m) throw new Error("no counts");
     [["st-r", 1], ["st-i", 2], ["st-b", 3], ["st-l", 4]].forEach(([id, i]) => { $(id).textContent = Number(m[i]).toLocaleString(); });
     $("st-net").textContent = net.label;
-    $("stats").hidden = false;
-  } catch { /* stays hidden */ }
+  } catch { /* the ticker keeps its placeholders */ }
+  loopTicker();
+}
+
+/** The ticker scrolls by half its width, so it needs a second, hidden copy of its items. */
+function loopTicker() {
+  const t = $("ticker");
+  if (!t || t.dataset.looped) return;
+  t.dataset.looped = "1";
+  for (const item of [...t.children]) {
+    const c = item.cloneNode(true);
+    c.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
+    c.setAttribute("aria-hidden", "true");
+    t.append(c);
+  }
+}
+
+/** Module list: one panel at a time, arrow keys move between tabs. */
+function initTabs() {
+  const list = $("mod-tabs");
+  if (!list) return;
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  list.nextElementSibling.classList.add("tabs");
+  const select = (tab, focus) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute("aria-controls")).hidden = !on;
+    }
+    if (focus) tab.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(t));
+    t.addEventListener("keydown", (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length], true); }
+    });
+  });
+  select(tabs[0]);
+}
+
+/** The hero box hands its text to the checker below; empty, it runs a sample. */
+function initHero() {
+  const f = $("hero-form");
+  if (!f) return;
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("hero-qr").value.trim().replace(/^.*#q=/, "");
+    $("check").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (!v && net.samples) return fillSample("1");
+    $("qr").value = decodeURIComponent(v);
+    $("code").focus({ preventScroll: true });
+  });
 }
 
 // Same wording as the Telegram bot.
@@ -201,6 +253,8 @@ function init() {
 }
 
 init();
+initTabs();
+initHero();
 $("foot-testnet").href = webPath(`gno.land/r/${NS}/legit/core/v2`);
 liveReceipt();
 liveStats();
