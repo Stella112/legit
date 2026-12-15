@@ -15,10 +15,11 @@ const NETWORKS = {
       "1": { qr: "LEGIT:AMX-2412:1:e3a5f03a383d4b878071bcc91116f7779645f050eda747fadc02305f9afaa58f:2005256c7ee86bd70c4cd0a294e22d0f63899b7e51fbeabc5c9d708279dacfbaf56162d79acfa83c16e7f4e0af6180341d1b1d11db70aa01927d993f4ec1f94b102e92a2540ea196a1ddadd5b3bde1c6d91bbb8f21905cd1b9aba70b042f6725a354a5ad8322269c1e33abfe4cabf7670447e4f4a1839cc943023efd5575b159", code: "V79MF9U9ZH" },
     },
     seller: "g1rk82cpgvzezmxau5tg4ha68rpc63pyh6yna06e",
+    receipt: "R10", // the invoice paid in GNS through GnoSwap
   },
   mainnet: {
     label: "Gno.land mainnet", rpc: "https://rpc.gno.land", web: "https://gno.land",
-    core: `gno.land/r/${NS}/legit/core/v1`, samples: null, seller: null,
+    core: `gno.land/r/${NS}/legit/core/v1`, samples: null, seller: null, receipt: null,
   },
 };
 // Onyx until the mainnet deploy; ?net=mainnet switches.
@@ -50,6 +51,67 @@ async function qevalString(expr) {
   if (!m) throw new Error("unexpected answer");
   return JSON.parse(`"${m[1]}"`);
 }
+
+/** Runs a read-only vm/qrender and returns the page's markdown. */
+async function qrender(path) {
+  const url = `${net.rpc}/abci_query?path=${encodeURIComponent('"vm/qrender"')}&data=${encodeURIComponent(b64(net.core + ":" + path))}`;
+  const res = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+  if (!res.ok) throw new Error("rpc " + res.status);
+  const body = (await res.json()).result?.response?.ResponseBase;
+  if (!body || body.Error) throw new Error("query refused");
+  return new TextDecoder().decode(Uint8Array.from(atob(body.Data || ""), (c) => c.charCodeAt(0)));
+}
+
+/** Markdown inline text to plain text: no bold, code ticks, links or escapes. */
+const plain = (s) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").replace(/\\([\\`*_{}\[\]()#+\-.!|<>~])/g, "$1").trim();
+
+/** Fills the hero receipt card from a real receipt page. Keeps the static copy if offline. */
+async function liveReceipt() {
+  const live = $("rc-live");
+  if (!net.receipt) { live.textContent = "example"; live.classList.add("off"); return; }
+  $("rc-link").href = `${webPath(net.core)}:receipt/${net.receipt}`;
+  try {
+    const md = await qrender("receipt/" + net.receipt);
+    const f = {};
+    for (const line of md.split("\n")) {
+      const m = /^- ([a-z ]+): (.*)$/.exec(line);
+      if (m) f[m[1]] = plain(m[2]);
+    }
+    if (!f.kind) throw new Error("no receipt");
+    const rows = [
+      ["kind", f.kind],
+      ["settlement", f.settlement === "onchain" ? "on-chain" : f.settlement],
+      ["issuer", (f.issuer || "").replace(/\s*\(g1[0-9a-z]+\)$/, "")],
+      ["amount", (f.amount || "").replace(/\s*\((?:the naira|[0-9]+ ugnot).*\)$/, "")],
+      ["paid through", f["paid through"] ? "GnoSwap adapter (" + f["paid through"].split("/legit/")[1] + ")" : null],
+      ["block", f.height],
+      ["status", f.status],
+    ].filter((r) => r[1]);
+    const dl = $("rc-fields");
+    dl.replaceChildren(...rows.map(([k, v]) => {
+      const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d;
+    }));
+    $("rc-title").textContent = "Receipt " + net.receipt;
+    live.textContent = "live";
+  } catch {
+    live.textContent = "example"; live.classList.add("off");
+  }
+}
+
+/** Live counters from the core home page's table. */
+async function liveStats() {
+  try {
+    const md = await qrender("");
+    const m = /\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|/.exec(md);
+    if (!m) return;
+    [["st-r", 1], ["st-i", 2], ["st-b", 3], ["st-l", 4]].forEach(([id, i]) => { $(id).textContent = Number(m[i]).toLocaleString(); });
+    $("st-net").textContent = net.label;
+    $("stats").hidden = false;
+  } catch { /* stays hidden */ }
+}
+
+const webPath = (pkg) => `${net.web}/${pkg.replace(/^gno\.land\//, "")}`;
 
 // Same wording as the Telegram bot.
 function explain(status) {
@@ -156,7 +218,7 @@ function init() {
   line.append("Reading live from ");
   const b = document.createElement("b"); b.textContent = net.label; line.append(b);
   line.append(" · ");
-  const a = document.createElement("a"); a.href = `${net.web}/${net.core.replace(/^gno\.land\//, "")}`; a.textContent = net.core; line.append(a);
+  const a = document.createElement("a"); a.href = `${net.web}/${net.core.replace(/^gno\.land\//, "")}`; a.textContent = "legit/" + net.core.split("/legit/")[1]; a.title = net.core; line.append(a);
 
   const page = (path, title, sub) => {
     const li = document.createElement("li"); const l = document.createElement("a");
@@ -194,3 +256,6 @@ function init() {
 }
 
 init();
+$("foot-testnet").href = webPath(`gno.land/r/${NS}/legit/core/v2`);
+liveReceipt();
+liveStats();
