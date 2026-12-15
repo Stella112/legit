@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://rpc.onyx.testnets.gno.land https://rpc.gno.land; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Legit dashboard: live from the chain</title>
+<meta name="description" content="Live Legit activity read from Gno.land: receipts, alerts, batches, sellers, credit lines, market levies and clone bounties.">
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f4a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body class="dash">
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>Legit</a>
+    <nav aria-label="Sections">
+      <a href="./">Home</a><a href="./#check">Check a pack</a><a href="dashboard.html" aria-current="page">Dashboard</a><a href="https://github.com/Stella112/legit">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="dash-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="muted" id="net-line">Reading live from the chain…</p>
+    </div>
+    <div class="dash-actions">
+      <span class="muted small" id="updated" aria-live="polite"></span>
+      <button type="button" class="ghost small-btn" id="refresh">Refresh</button>
+    </div>
+  </div>
+  <p class="banner">Every number here is read live from Gno.land, free and with no wallet. All issuers, outlets and batches are <b>sample data</b>, not real companies.</p>
+
+  <section class="kpis" aria-label="Totals">
+    <div class="kpi"><span>Receipts</span><b id="k-receipts">–</b><small id="k-split">&nbsp;</small></div>
+    <div class="kpi"><span>Settled on-chain</span><b id="k-volume">–</b><small id="k-volume-sub">&nbsp;</small></div>
+    <div class="kpi"><span>Batches</span><b id="k-batches">–</b><small id="k-batches-sub">&nbsp;</small></div>
+    <div class="kpi"><span>Alerts</span><b id="k-alerts">–</b><small id="k-alerts-sub">&nbsp;</small></div>
+    <div class="kpi"><span>Credit lines</span><b id="k-lines">–</b><small id="k-lines-sub">&nbsp;</small></div>
+    <div class="kpi"><span>Bounty pools</span><b id="k-bounty">–</b><small id="k-bounty-sub">&nbsp;</small></div>
+  </section>
+
+  <div class="dash-grid">
+    <section class="panel wide">
+      <div class="panel-head"><h2>Latest receipts</h2><a id="l-receipts" target="_blank" rel="noopener">All on gnoweb →</a></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Receipt</th><th>Kind</th><th>Issuer</th><th>Amount</th><th>Settlement</th><th>Status</th></tr></thead>
+        <tbody id="t-receipts"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Recalls and clone alerts</h2><a id="l-alerts" target="_blank" rel="noopener">gnoweb →</a></div>
+      <ul class="feed" id="f-alerts"><li class="muted">Loading…</li></ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Batches</h2></div>
+      <ul class="feed" id="f-batches"><li class="muted">Loading…</li></ul>
+      <p class="muted small">A valid code proves the code, not the product's physical quality.</p>
+    </section>
+
+    <section class="panel wide">
+      <div class="panel-head"><h2>Sellers and collectors</h2></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Role</th><th>Market</th><th>Sales</th><th>Clones</th><th>Score</th><th>Reviews</th><th>Risk flags</th></tr></thead>
+        <tbody id="t-sellers"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
+      </table></div>
+      <p class="muted small">The score informs decisions. Records can be gamed.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Supplier credit</h2></div>
+      <div id="f-lines"><p class="muted">Loading…</p></div>
+      <p class="muted small">Eligibility informs lenders. It never approves credit.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Markets</h2></div>
+      <div id="f-markets"><p class="muted">Loading…</p></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Clone bounties</h2><a id="l-bounty" target="_blank" rel="noopener">gnoweb →</a></div>
+      <div id="f-bounty"><p class="muted">Loading…</p></div>
+      <p class="muted small">The only Legit realm that holds funds. Claims need a regulator's approval.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Registered issuers</h2><a id="l-issuers" target="_blank" rel="noopener">gnoweb →</a></div>
+      <ul class="feed" id="f-issuers"><li class="muted">Loading…</li></ul>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div><a class="brand" href="./"><span class="mark" aria-hidden="true"></span>Legit</a><p class="muted small">Read-only. This page cannot sign or send anything, has no trackers and keeps nothing. Not affiliated with Gno.land.</p></div>
+    <ul class="foot-links">
+      <li><a href="./">Home and pack checker</a></li>
+      <li><a href="https://github.com/Stella112/legit">Source code on GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="chain.js?v=3"></script>
+<script src="dashboard.js?v=4"></script>
+</body>
+</html>

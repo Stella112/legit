@@ -2,32 +2,8 @@
 // The scratched code is hashed here with SHA-256 and never leaves this page. The only
 // network call is a free vm/qeval read of core.CheckHash on a public Gno RPC node.
 "use strict";
+// Shared network config and chain reads are in chain.js.
 
-const NS = "g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m";
-const NETWORKS = {
-  onyx: {
-    label: "Onyx testnet", rpc: "https://rpc.onyx.testnets.gno.land", web: "https://onyx.testnets.gno.land",
-    core: `gno.land/r/${NS}/legit/core/v2`,
-    // Sample data. Both codes are already public on Onyx: pack 0 was revealed by a
-    // bounty claim and pack 1 by a review. No other pack's code is published.
-    samples: {
-      "0": { qr: "LEGIT:AMX-2412:0:c52e4efcd61c8f7a0f34627f7636e76a8a90d1eabe1716837f131692f4ee478f:26313c3d4e72f7649e2b896422b2a8645802a0242c3f5269fc7ac84f367ed125f56162d79acfa83c16e7f4e0af6180341d1b1d11db70aa01927d993f4ec1f94b102e92a2540ea196a1ddadd5b3bde1c6d91bbb8f21905cd1b9aba70b042f6725a354a5ad8322269c1e33abfe4cabf7670447e4f4a1839cc943023efd5575b159", code: "RNESXFRB3T" },
-      "1": { qr: "LEGIT:AMX-2412:1:e3a5f03a383d4b878071bcc91116f7779645f050eda747fadc02305f9afaa58f:2005256c7ee86bd70c4cd0a294e22d0f63899b7e51fbeabc5c9d708279dacfbaf56162d79acfa83c16e7f4e0af6180341d1b1d11db70aa01927d993f4ec1f94b102e92a2540ea196a1ddadd5b3bde1c6d91bbb8f21905cd1b9aba70b042f6725a354a5ad8322269c1e33abfe4cabf7670447e4f4a1839cc943023efd5575b159", code: "V79MF9U9ZH" },
-    },
-    seller: "g1rk82cpgvzezmxau5tg4ha68rpc63pyh6yna06e",
-    receipt: "R10", // the invoice paid in GNS through GnoSwap
-  },
-  mainnet: {
-    label: "Gno.land mainnet", rpc: "https://rpc.gno.land", web: "https://gno.land",
-    core: `gno.land/r/${NS}/legit/core/v1`, samples: null, seller: null, receipt: null,
-  },
-};
-// Onyx until the mainnet deploy; ?net=mainnet switches.
-const DEFAULT_NET = "onyx";
-
-const params = new URLSearchParams(location.search);
-const net = NETWORKS[params.get("net")] || NETWORKS[DEFAULT_NET];
-const $ = (id) => document.getElementById(id);
 const QR_RE = /^LEGIT:([A-Za-z0-9_-]{1,32}):(\d{1,7}):([0-9a-f]{64}):((?:[0-9a-f]{64})*)$/;
 
 async function sha256Hex(s) {
@@ -35,35 +11,6 @@ async function sha256Hex(s) {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function b64(s) {
-  return btoa(String.fromCharCode(...new TextEncoder().encode(s)));
-}
-
-/** Runs a read-only vm/qeval and returns the string result. */
-async function qevalString(expr) {
-  const url = `${net.rpc}/abci_query?path=${encodeURIComponent('"vm/qeval"')}&data=${encodeURIComponent(b64(expr))}`;
-  const res = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
-  if (!res.ok) throw new Error("rpc " + res.status);
-  const body = (await res.json()).result?.response?.ResponseBase;
-  if (!body || body.Error) throw new Error("query refused");
-  const out = new TextDecoder().decode(Uint8Array.from(atob(body.Data || ""), (c) => c.charCodeAt(0)));
-  const m = /^\("((?:[^"\\]|\\.)*)" string\)/.exec(out.trim());
-  if (!m) throw new Error("unexpected answer");
-  return JSON.parse(`"${m[1]}"`);
-}
-
-/** Runs a read-only vm/qrender and returns the page's markdown. */
-async function qrender(path) {
-  const url = `${net.rpc}/abci_query?path=${encodeURIComponent('"vm/qrender"')}&data=${encodeURIComponent(b64(net.core + ":" + path))}`;
-  const res = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
-  if (!res.ok) throw new Error("rpc " + res.status);
-  const body = (await res.json()).result?.response?.ResponseBase;
-  if (!body || body.Error) throw new Error("query refused");
-  return new TextDecoder().decode(Uint8Array.from(atob(body.Data || ""), (c) => c.charCodeAt(0)));
-}
-
-/** Markdown inline text to plain text: no bold, code ticks, links or escapes. */
-const plain = (s) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").replace(/\\([\\`*_{}\[\]()#+\-.!|<>~])/g, "$1").trim();
 
 /** Fills the hero receipt card from a real receipt page. Keeps the static copy if offline. */
 async function liveReceipt() {
@@ -110,8 +57,6 @@ async function liveStats() {
     $("stats").hidden = false;
   } catch { /* stays hidden */ }
 }
-
-const webPath = (pkg) => `${net.web}/${pkg.replace(/^gno\.land\//, "")}`;
 
 // Same wording as the Telegram bot.
 function explain(status) {
