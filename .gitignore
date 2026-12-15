@@ -1,0 +1,13 @@
+# secrets and generated material
+*.key
+*.mnemonic
+.env
+.env.*
+out/
+codes.csv
+node_modules/
+bot/subscribers.json
+*.log
+
+# personal dev helper (names a private host)
+sync-test.sh

@@ -1,0 +1,172 @@
+# Legit
+
+**Check it's real, pay the right person, turn honest trade into credit.**
+
+Legit is a commercial trust protocol on [Gno.land](https://gno.land). Its core is one shared record, the **verifiable receipt**: who issued what, for what, how it was settled, and with what proof. Product checks, market levies, payments, supplier credit, reviews and boards all write or read that receipt.
+
+- Testnet (Onyx): [gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2). All seven packages are live there and passed GPAS.
+- Mainnet: not deployed yet
+- Demo video: not recorded yet
+
+## The problem
+
+- **Fake medicine slips past today's checks.** Nigeria has used scratch codes on drug packs since 2010, but the codes sit in five separate private provider databases. In 2026 NAFDAC flagged fake Tavanic packs whose label named the wrong provider and which were relabelled from a batch that expired in July 2025. NAFDAC itself says the scheme was never fully implemented.
+- **Farm inputs are faked the same way.** Kenya's plant health agency warns that counterfeit seed can cost farmers up to half their harvest. One raid seized 34,780 fake packaging stickers.
+- **Market levies have no proof.** Lagos loses an estimated N82 billion a year to touts (ICIR, 2021). Traders pay two or three groups for the same levy, often with no receipt, and fake revenue agents issue fake demand notices.
+- **Payments go to the wrong person.** Touts give out their own account numbers, and supplier payment details get swapped at the last minute.
+- **Small sellers can't prove they're good for credit.** Pharmacies and agro-dealers run on supplier credit, but their sales and repayment records are paper or private.
+- **Reviews can't be trusted.** Trustpilot removed 7.8 million fake reviews in 2025, 11% of everything submitted.
+
+In each case nobody can check the record, because it is private, scattered or missing.
+
+## What it does
+
+| Area | What happens |
+| --- | --- |
+| Goods | A maker registers a batch with its category, product, code provider, expiry and a Merkle root of secret pack codes. An authorised outlet records each sale. A second sale of the same code is kept as clone evidence. Makers and regulators can recall, and an alert goes out. A shopper checks a pack free through the bot, with no wallet, and gets one of: verified sale at a named outlet, verified code not yet sold, suspected clone, recalled, expired, wrong provider (a forged label), or unknown. |
+| Levies | A revenue office or market association (registry kind `office`) publishes levies and authorised collectors for its market. Traders pay on-chain, or the collector records cash as an *attested* receipt. A second payment for the same period is refused. Anyone can check whether a levy and a collector are real. |
+| Legit Pay | Registered sellers invoice. Money goes to their registered payee in the same transaction. Changing a payee needs the issuer's approval and 24 hours. Legit Pay never holds funds. Refunds, disputes and corrections are new linked receipts, so history is never overwritten. Invoice and receipt pages show the issuer's naira figure next to the GNOT amount. |
+| Credit | A supplier offers a line and the dealer accepts it. Stock is advanced and repaid in parts, each marked on time or late. Any lending app can read a dealer's eligibility: score, overdue advances and the amount still owed on them, clones, disputes, refund ratio and self-dealing. The score informs lenders and never approves credit. |
+| Swap | Pay an invoice with an allowlisted token through GnoSwap, using wrapped GNOT, token approvals, a maximum input, a minimum output check and a deadline. The seller receives wrapped GNOT. A shortfall reverts everything. |
+| Bounty | Makers fund an isolated pool, the only part of Legit that holds money. A claim needs clone evidence, a commit-reveal of the pack code, and an independent regulator's approval. Makers, the outlets involved and their issuers can't claim, and payouts are capped. |
+| Social | One review per sale or receipt; pack reviews show only the outlet and rating. Market boards accept posts only from recent receipt holders, with a rate limit. Collector reports are unlocked by a cash-receipt code and are pseudonymous. Recalls and clones produce public alerts. |
+| abigen | Turns any deployed realm into Go and TypeScript SDKs, MCP tools for AI agents and API docs. Reads are free; writes always need a signer and are never auto-signed. Legit's bot, seller tools and API docs are generated this way. |
+
+Every check repeats the same limit: **a valid code proves the code, not the product's physical quality.**
+
+## Why Gno.land
+
+- **One neutral record.** A forged provider label fails against the maker's own registration.
+- **Free reads.** Checking needs no wallet and no GNOT.
+- **Atomic settlement.** Payment, receipt and levy status change together or not at all.
+- **Composable by design.** Pure packages for proofs and scoring, read functions any app can use, and an allowlist that lets approved realms integrate writes.
+- **Readable code.** Anyone can audit the deployed source, and every batch, market, seller, invoice and alert has a page on gnoweb.
+
+## Demo
+
+The video follows [docs/DEMO.md](docs/DEMO.md), which maps each step to a section of `demo/seed.sh` and the page to show:
+
+1. A maker registers medicine and seed batches.
+2. A pharmacy sells a pack, and the shopper sees "verified sale".
+3. A cloned pack is flagged.
+4. A forged label and an expired batch are caught.
+5. A regulator recalls a batch.
+6. A trader pays the daily levy on-chain. A second payment and an unauthorised collector are both refused.
+7. A payee-change attempt is held by the cooling period.
+8. A supplier advances stock on credit, the dealer repays in two parts, and the eligibility check updates.
+9. A verified review and a board post are made, and a replayed code is rejected.
+10. abigen generates SDKs and agent tools from Legit's deployed path.
+
+The seed also funds and pays a clone bounty and pays an invoice in GNS through GnoSwap.
+
+## Architecture
+
+```
+p/codeproof   Merkle proofs, code hashing, commit-reveal
+p/legitscore  score and risk flags
+r/registry    issuers, outlets, collectors, revocation, integrator and token allowlists
+r/core        receipts, goods, levies, payees, Legit Pay, credit
+r/social      reviews, boards, reports, alerts
+r/bounty      the only realm that holds money
+r/swap        GnoSwap adapter that settles through core.PayFor
+```
+
+Imports go one way: `codeproof, legitscore <- registry <- core <- social, bounty, swap`.
+
+Security rules, each covered by a test against the real Gno runtime:
+
+- Writes check the caller's role with `cur.Previous()`.
+- Payable functions accept direct user calls only, with the exact amount.
+- State is saved before coins move.
+- Other realms can write only through functions the admin has allowlisted for them.
+- Getters return copies, never pointers into realm state.
+- User text is sanitised before it is rendered.
+
+## Status
+
+Last updated 2026-12-15 UTC. Commands and outputs are in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
+
+| Component | Implemented | Tested | Onyx testnet | Mainnet |
+| --- | --- | --- | --- | --- |
+| codeproof | yes | yes | `v1` | planned |
+| legitscore | yes | yes | `v1` | planned |
+| registry | yes | yes | `v1` | planned |
+| core: receipts, goods, levies, payees, Legit Pay | yes | yes | `v2` (`v1` is an older build) | planned |
+| core: credit | yes | yes | `v2` | planned |
+| social | yes | yes | `v1` | planned |
+| bounty | yes | yes | `v1` | planned |
+| swap, paying with wrapped GNOT | yes | yes | `v1` | planned |
+| swap, GnoSwap route | yes | yes, one live payment on Onyx (GNS -> wrapped GNOT, receipt R10) | `v1` | planned |
+| abigen and its MCP server | yes | yes; SDKs and docs regenerated from the Onyx deployment | n/a | n/a |
+| Telegram bot | yes | commands tested live; not run against Telegram yet | n/a | n/a |
+
+The whole demo flow ran on Onyx with `demo/seed.sh onyx` on 2026-12-15, including the GnoSwap payment. Sample pages:
+[home](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2) ·
+[batch](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2:batch/AMX-2412) ·
+[invoice paid through GnoSwap](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2:invoice/I2) ·
+[credit line](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2:line/L1) ·
+[alerts](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1:alerts) ·
+[market board](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1:zone/oshodi) ·
+[seller](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1:seller/g1rk82cpgvzezmxau5tg4ha68rpc63pyh6yna06e) ·
+[bounty](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1).
+The same flow also passes on a local chain with [demo/rehearse-local.sh](demo/rehearse-local.sh).
+
+## API
+
+Generated by abigen: [core](generated/core/API.md), [registry](generated/registry/API.md), [social](generated/social/API.md), [bounty](generated/bounty/API.md), [swap](generated/swap/API.md). Each folder also holds `sdk.ts`, `sdk.go` and `mcp.json`. [example-wugnot](generated/example-wugnot/API.md) is the same output for a realm Legit does not own.
+
+```sh
+# any deployed realm
+cd tools/abigen && go run . -pkg gno.land/r/gnoland/wugnot -remote https://rpc.gno.land:443 -out ./out
+
+# agent tools: reads run, writes return a command for a person to sign
+node tools/abigen/mcp-server.mjs generated/core/mcp.json generated/registry/mcp.json
+```
+
+abigen treats a first parameter of type `realm` as a write. It does not infer who may call a function. That comes only from `@auth` and `@public` comments, and functions without one are marked undocumented.
+
+## Run it
+
+```sh
+# realm tests, in any folder under gno/ (needs the gno toolchain)
+gno test -v .
+
+# mint a batch: codes.csv is secret, qr.csv goes on the labels
+cd tools/legit-mint && go run . batch --id AMX-2412 --category medicine --count 16 --out ./out
+
+# deploy and seed sample data (asks for your keybase password)
+bash deploy/deploy.sh onyx
+bash demo/seed.sh onyx
+
+# bot (Node 24 or later)
+cd bot && npm install && npm test && TELEGRAM_BOT_TOKEN=... npm start
+```
+
+The bot hashes codes itself, keeps no message logs, and holds no key. Its seller tools prepare a link that you sign in your own wallet.
+
+## Privacy
+
+- A purchase receipt holds hashes, not the medicine or batch. The sale transaction itself does name the batch and pack number, because the realm has to check them.
+- A shopper's check is a read, so nothing is written on-chain. The RPC node sees the code's hash, never the code.
+- Share cards are opt-in and contain no addresses.
+- Hashes of guessable values can be reversed by trying them. Collector reports are pseudonymous, not more than that.
+- Reviewing a pack or reporting a collector reveals its code publicly. Each code works once.
+
+## Honest limits
+
+- A valid code does not prove physical quality.
+- A QR code can be photocopied, so it only counts together with its scratched code.
+- Pack codes have about 50 bits. The hash on the label could be brute-forced by someone with serious hardware.
+- A dishonest outlet can record a sale twice to make another seller look bad. Clone flags are evidence to investigate, not a verdict.
+- The credit score can be gamed, so it only informs lenders.
+- Reviews and board posts are gated by receipts, which reduces fake participation but does not end it.
+- Each record locks a storage deposit, about 0.22 GNOT for a typical sale. Someone has to fund it.
+- GNOT is volatile and Gno.land has no naira price feed. The naira figure is typed in by the issuer.
+- Swaps depend on GnoSwap liquidity.
+- If a supplier is revoked, its dealers cannot repay on-chain until it is restored.
+- The registry admin is a single key.
+- All issuers in the demo are samples, not real organisations.
+
+## Credits
+
+Built with the Gno standard packages `avl`, `bptree`, `ufmt`, `sanitize`, `grc20reg` and `wugnot` from [gnolang/gno](https://github.com/gnolang/gno). The payable-call guard follows the official Gno security guide. Swaps use [GnoSwap](https://github.com/gnoswap-labs/gnoswap).

@@ -1,0 +1,422 @@
+{
+  "chainId": "onyx-1",
+  "pkgPath": "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1",
+  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "tools": [
+    {
+      "name": "social_Alert",
+      "description": "Alert publishes a batch notice. Recalls and clones also alert automatically. Access: the batch's maker, a regulator, or the admin. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "text": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID",
+          "text"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Alert",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "text",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "social_Post",
+      "description": "Post writes to a market board. The caller needs a receipt from that zone in the last 30 days, and can post once an hour. Access: anyone who paid on-chain in the zone recently. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "text": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone",
+          "text"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Post",
+        "params": [
+          {
+            "Name": "zone",
+            "Type": "string"
+          },
+          {
+            "Name": "text",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "social_ReportCollector",
+      "description": "ReportCollector reports a registered collector from any address, unlocked by a cash-receipt code from the same zone. Reports are pseudonymous, not anonymous. Access: anyone holding a cash-receipt code from the zone. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "collectorAddr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "receiptID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "text": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone",
+          "collectorAddr",
+          "receiptID",
+          "code",
+          "text"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "ReportCollector",
+        "params": [
+          {
+            "Name": "zone",
+            "Type": "string"
+          },
+          {
+            "Name": "collectorAddr",
+            "Type": "address"
+          },
+          {
+            "Name": "receiptID",
+            "Type": "string"
+          },
+          {
+            "Name": "code",
+            "Type": "string"
+          },
+          {
+            "Name": "text",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "social_ReviewAttested",
+      "description": "ReviewAttested reviews the issuer of a cash receipt, unlocked by the receipt code. Access: anyone holding the cash-receipt code. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "receiptID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "stars": {
+            "description": "Gno int",
+            "type": "integer"
+          },
+          "text": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptID",
+          "code",
+          "stars",
+          "text"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "ReviewAttested",
+        "params": [
+          {
+            "Name": "receiptID",
+            "Type": "string"
+          },
+          {
+            "Name": "code",
+            "Type": "string"
+          },
+          {
+            "Name": "stars",
+            "Type": "int"
+          },
+          {
+            "Name": "text",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "social_ReviewPack",
+      "description": "ReviewPack reviews the outlet that sold a pack, unlocked once by the pack's secret code. Public output never names the pack; the transaction itself does contain it. Access: anyone holding a sold pack's secret code. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "code": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "index": {
+            "description": "Gno int",
+            "type": "integer"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "stars": {
+            "description": "Gno int",
+            "type": "integer"
+          },
+          "text": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID",
+          "index",
+          "code",
+          "stars",
+          "text"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "ReviewPack",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "index",
+            "Type": "int"
+          },
+          {
+            "Name": "code",
+            "Type": "string"
+          },
+          {
+            "Name": "stars",
+            "Type": "int"
+          },
+          {
+            "Name": "text",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "social_ReviewReceipt",
+      "description": "ReviewReceipt reviews the issuer of an on-chain receipt. Once per payment: a correction shares the original's review. Access: the receipt's on-chain payer. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "receiptID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "stars": {
+            "description": "Gno int",
+            "type": "integer"
+          },
+          "text": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptID",
+          "stars",
+          "text"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "ReviewReceipt",
+        "params": [
+          {
+            "Name": "receiptID",
+            "Type": "string"
+          },
+          {
+            "Name": "stars",
+            "Type": "int"
+          },
+          {
+            "Name": "text",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "social_Score",
+      "description": "Score is the full Legit score, including reviews. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "subject": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Score",
+        "params": [
+          {
+            "Name": "subject",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "social_Summary",
+      "description": "Summary returns \"score=NN|reviews=N|average=N.N\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "subject": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Summary",
+        "params": [
+          {
+            "Name": "subject",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    }
+  ]
+}

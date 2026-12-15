@@ -1,0 +1,19 @@
+{
+  "name": "legit-bot",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node bot.ts",
+    "test": "node --test",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gnolang/gno-js-client": "4.1.0",
+    "@gnolang/tm2-js-client": "4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

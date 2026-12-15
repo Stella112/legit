@@ -1,0 +1,852 @@
+{
+  "chainId": "onyx-1",
+  "pkgPath": "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1",
+  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "tools": [
+    {
+      "name": "registry_AddIssuer",
+      "description": "AddIssuer registers an issuer. Admin only. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "name": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr",
+          "name",
+          "kind",
+          "zone"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "AddIssuer",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          },
+          {
+            "Name": "name",
+            "Type": "string"
+          },
+          {
+            "Name": "kind",
+            "Type": "string"
+          },
+          {
+            "Name": "zone",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "registry_AddOutlet",
+      "description": "AddOutlet registers an outlet or collector under the calling issuer. Collectors may only be added by an active office issuer and inherit its zone. Outlets may be added by any other active issuer except providers. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "name": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr",
+          "name",
+          "zone",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "AddOutlet",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          },
+          {
+            "Name": "name",
+            "Type": "string"
+          },
+          {
+            "Name": "zone",
+            "Type": "string"
+          },
+          {
+            "Name": "kind",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "registry_Admin",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Admin",
+        "params": [],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_AllowIntegrator",
+      "description": "AllowIntegrator lets a deployed realm call the listed write functions of other Legit realms. Admin only. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "funcsCSV": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "pkgPath": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pkgPath",
+          "funcsCSV"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "AllowIntegrator",
+        "params": [
+          {
+            "Name": "pkgPath",
+            "Type": "string"
+          },
+          {
+            "Name": "funcsCSV",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "registry_AllowToken",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "symbol": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "tokenPath": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tokenPath",
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "AllowToken",
+        "params": [
+          {
+            "Name": "tokenPath",
+            "Type": "string"
+          },
+          {
+            "Name": "symbol",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "registry_IntegratorAllowed",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "fn": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "pkgPath": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pkgPath",
+          "fn"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IntegratorAllowed",
+        "params": [
+          {
+            "Name": "pkgPath",
+            "Type": "string"
+          },
+          {
+            "Name": "fn",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_IsActiveActor",
+      "description": "IsActiveActor: any active issuer, or active outlet/collector under an active issuer. Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IsActiveActor",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_IsActiveIssuer",
+      "description": "IsActiveIssuer reports whether addr is any active issuer. Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IsActiveIssuer",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_IsCollector",
+      "description": "IsCollector reports whether addr is an active collector in the zone whose issuer is active. Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr",
+          "zone"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IsCollector",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          },
+          {
+            "Name": "zone",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_IsIssuer",
+      "description": "IsIssuer reports whether addr is an active issuer of the given kind. Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IsIssuer",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          },
+          {
+            "Name": "kind",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_IsOutlet",
+      "description": "IsOutlet reports whether addr is an active outlet (kind outlet) whose issuer is active. Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IsOutlet",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_IssuerKind",
+      "description": "IssuerKind returns the kind of an issuer (\"\" if unknown). Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IssuerKind",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_IssuerOf",
+      "description": "IssuerOf returns the issuer of an outlet/collector, or addr itself when addr is an issuer. Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IssuerOf",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_IssuerZone",
+      "description": "IssuerZone returns the zone of an issuer. Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IssuerZone",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_NameOf",
+      "description": "NameOf returns the display name of an issuer or outlet. Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "NameOf",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_RevokeIntegrator",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pkgPath": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pkgPath"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "RevokeIntegrator",
+        "params": [
+          {
+            "Name": "pkgPath",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "registry_RevokeToken",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "tokenPath": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tokenPath"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "RevokeToken",
+        "params": [
+          {
+            "Name": "tokenPath",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "registry_SetIssuerActive",
+      "description": "SetIssuerActive revokes (false) or restores (true) an issuer. Admin only. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "description": "Gno bool",
+            "type": "boolean"
+          },
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr",
+          "active"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "SetIssuerActive",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          },
+          {
+            "Name": "active",
+            "Type": "bool"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "registry_SetOutletActive",
+      "description": "SetOutletActive can be called by the outlet's own issuer or the admin. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "description": "Gno bool",
+            "type": "boolean"
+          },
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr",
+          "active"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "SetOutletActive",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          },
+          {
+            "Name": "active",
+            "Type": "bool"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "registry_TokenAllowed",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tokenPath": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tokenPath"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "TokenAllowed",
+        "params": [
+          {
+            "Name": "tokenPath",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "registry_TransferAdmin",
+      "description": "TransferAdmin hands admin to newAdmin. Admin only. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "newAdmin": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "newAdmin"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "TransferAdmin",
+        "params": [
+          {
+            "Name": "newAdmin",
+            "Type": "address"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "registry_ZoneOf",
+      "description": "ZoneOf returns the zone of an outlet or issuer. Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "ZoneOf",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    }
+  ]
+}

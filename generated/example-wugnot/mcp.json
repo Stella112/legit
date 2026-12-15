@@ -1,0 +1,305 @@
+{
+  "chainId": "onyx-1",
+  "pkgPath": "gno.land/r/gnoland/wugnot",
+  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "tools": [
+    {
+      "name": "wugnot_Allowance",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "spender": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner",
+          "spender"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Allowance",
+        "params": [
+          {
+            "Name": "owner",
+            "Type": "address"
+          },
+          {
+            "Name": "spender",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "wugnot_Approve",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "spender": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spender",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Approve",
+        "params": [
+          {
+            "Name": "spender",
+            "Type": "address"
+          },
+          {
+            "Name": "amount",
+            "Type": "int64"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "wugnot_BalanceOf",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "BalanceOf",
+        "params": [
+          {
+            "Name": "owner",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "wugnot_Deposit",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Deposit",
+        "params": [],
+        "write": true
+      }
+    },
+    {
+      "name": "wugnot_TotalSupply",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "TotalSupply",
+        "params": [],
+        "write": false
+      }
+    },
+    {
+      "name": "wugnot_Transfer",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "to": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Transfer",
+        "params": [
+          {
+            "Name": "to",
+            "Type": "address"
+          },
+          {
+            "Name": "amount",
+            "Type": "int64"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "wugnot_TransferFrom",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "from": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "to": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "TransferFrom",
+        "params": [
+          {
+            "Name": "from",
+            "Type": "address"
+          },
+          {
+            "Name": "to",
+            "Type": "address"
+          },
+          {
+            "Name": "amount",
+            "Type": "int64"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "wugnot_Withdraw",
+      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Withdraw",
+        "params": [
+          {
+            "Name": "amount",
+            "Type": "int64"
+          }
+        ],
+        "write": true
+      }
+    }
+  ]
+}

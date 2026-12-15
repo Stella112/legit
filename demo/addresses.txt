@@ -1,0 +1,2 @@
+router=g1vc883gshu5z7ytk5cdynhc8c2dh67pdp4cszkp
+swap=g10ea7prf8h6qna8944rjqknykd02c7nlwt84yeh

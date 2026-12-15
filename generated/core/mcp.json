@@ -1,0 +1,2313 @@
+{
+  "chainId": "onyx-1",
+  "pkgPath": "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2",
+  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "tools": [
+    {
+      "name": "core_AcceptLine",
+      "description": "AcceptLine is the borrower agreeing to the line's current limit and term. Access: the line's borrower. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "lineID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lineID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "AcceptLine",
+        "params": [
+          {
+            "Name": "lineID",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_Advance",
+      "description": "Advance records goods supplied on credit. No coins move. Returns the receipt id. Access: the line's lender. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amountUgnot": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "lineID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "purposeHash": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lineID",
+          "amountUgnot",
+          "purposeHash"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Advance",
+        "params": [
+          {
+            "Name": "lineID",
+            "Type": "string"
+          },
+          {
+            "Name": "amountUgnot",
+            "Type": "int64"
+          },
+          {
+            "Name": "purposeHash",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_Alerts",
+      "description": "Alerts lists automatic alerts newest first as \"kind|batch|detail|height\" lines, 20 per page. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "description": "Gno int",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Alerts",
+        "params": [
+          {
+            "Name": "page",
+            "Type": "int"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_ApproveLevy",
+      "description": "ApproveLevy registers a levy. Only an active office issuer for that zone. Access: the zone's office. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amountUgnot": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "label": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "levyID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "name": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "period": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone",
+          "levyID",
+          "name",
+          "amountUgnot",
+          "label",
+          "period"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "ApproveLevy",
+        "params": [
+          {
+            "Name": "zone",
+            "Type": "string"
+          },
+          {
+            "Name": "levyID",
+            "Type": "string"
+          },
+          {
+            "Name": "name",
+            "Type": "string"
+          },
+          {
+            "Name": "amountUgnot",
+            "Type": "int64"
+          },
+          {
+            "Name": "label",
+            "Type": "string"
+          },
+          {
+            "Name": "period",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_ApprovePayee",
+      "description": "ApprovePayee is called by the subject's issuer (for an issuer subject: the registry admin). Access: the subject's issuer; admin when the subject is an issuer. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "ApprovePayee",
+        "params": [
+          {
+            "Name": "subject",
+            "Type": "address"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_BatchInfo",
+      "description": "BatchInfo returns a batch copy. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "BatchInfo",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_BindPayee",
+      "description": "BindPayee sets the first payee for the caller. Later changes use Propose/Approve/Finalize. Access: active issuer, outlet or collector. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "bankCommitHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "payeeAddr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payeeAddr",
+          "bankCommitHex"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "BindPayee",
+        "params": [
+          {
+            "Name": "payeeAddr",
+            "Type": "address"
+          },
+          {
+            "Name": "bankCommitHex",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_Cancel",
+      "description": "Cancel an open invoice. Issuer only. Access: the invoice's issuer. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "invoiceID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Cancel",
+        "params": [
+          {
+            "Name": "invoiceID",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_CheckHash",
+      "description": "CheckHash returns the verification status as an exact string, checked in priority order. providerOnLabel is the provider name printed on the label; empty skips that check. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "hHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "index": {
+            "description": "Gno int",
+            "type": "integer"
+          },
+          "proofHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "providerOnLabel": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID",
+          "index",
+          "hHex",
+          "proofHex",
+          "providerOnLabel"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "CheckHash",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "index",
+            "Type": "int"
+          },
+          {
+            "Name": "hHex",
+            "Type": "string"
+          },
+          {
+            "Name": "proofHex",
+            "Type": "string"
+          },
+          {
+            "Name": "providerOnLabel",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_CloneCount",
+      "description": "CloneCount returns how many conflicting sales were recorded for a pack. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "index": {
+            "description": "Gno int",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batchID",
+          "index"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "CloneCount",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "index",
+            "Type": "int"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_CloneLog",
+      "description": "CloneLog lists conflicting-sale evidence as \"outlet|height\" lines (max 20). Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "index": {
+            "description": "Gno int",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batchID",
+          "index"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "CloneLog",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "index",
+            "Type": "int"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_CloseLine",
+      "description": "CloseLine stops new advances. Any balance can still be repaid. Access: the line's lender. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "lineID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lineID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "CloseLine",
+        "params": [
+          {
+            "Name": "lineID",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_Correct",
+      "description": "Correct creates a correction receipt linked to the original with a new purpose hash. The original is marked corrected and otherwise unchanged. Issuer only. Access: the receipt's issuer. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "newPurposeHash": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "receiptID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptID",
+          "newPurposeHash"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Correct",
+        "params": [
+          {
+            "Name": "receiptID",
+            "Type": "string"
+          },
+          {
+            "Name": "newPurposeHash",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_CorrectBatch",
+      "description": "CorrectBatch lets the maker fix expiry or provider. Every correction is logged. Access: the batch's maker. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "field": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "value": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID",
+          "field",
+          "value"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "CorrectBatch",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "field",
+            "Type": "string"
+          },
+          {
+            "Name": "value",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_Corrections",
+      "description": "Corrections lists the correction log of a batch (max 20 lines). Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Corrections",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_CreateInvoice",
+      "description": "CreateInvoice: active outlet/collector/issuer with an active payee. Returns the invoice id. Access: active issuer, outlet or collector with a bound payee. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amountUgnot": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "label": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "purposeHashHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "refHashed": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "ttlBlocks": {
+            "description": "Gno int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "amountUgnot",
+          "label",
+          "purposeHashHex",
+          "ttlBlocks",
+          "kind",
+          "refHashed"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "CreateInvoice",
+        "params": [
+          {
+            "Name": "amountUgnot",
+            "Type": "int64"
+          },
+          {
+            "Name": "label",
+            "Type": "string"
+          },
+          {
+            "Name": "purposeHashHex",
+            "Type": "string"
+          },
+          {
+            "Name": "ttlBlocks",
+            "Type": "int64"
+          },
+          {
+            "Name": "kind",
+            "Type": "string"
+          },
+          {
+            "Name": "refHashed",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_Dispute",
+      "description": "Dispute is raised by the on-chain payer. It sets the status to disputed and stores a linked dispute record; the receipt's other fields are never changed. Access: the receipt's payer. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "reasonHash": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "receiptID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptID",
+          "reasonHash"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Dispute",
+        "params": [
+          {
+            "Name": "receiptID",
+            "Type": "string"
+          },
+          {
+            "Name": "reasonHash",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_DisputeOf",
+      "description": "DisputeOf returns \"payer|reasonHash|height\" for a disputed receipt, or \"\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "receiptID": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "DisputeOf",
+        "params": [
+          {
+            "Name": "receiptID",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_Eligibility",
+      "description": "Eligibility summarises a dealer for lenders: overdue advances and the ugnot still owed on them, clones, disputes, refund ratio and self-dealing. Reviews live in the social realm, so this score treats them as neutral. It informs a decision; it never approves credit. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "borrower": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "borrower"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Eligibility",
+        "params": [
+          {
+            "Name": "borrower",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_FinalizePayee",
+      "description": "FinalizePayee activates the pending payee. Subject only, after approval and the cooling period. Access: the subject. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "FinalizePayee",
+        "params": [],
+        "write": true
+      }
+    },
+    {
+      "name": "core_GetInvoice",
+      "description": "GetInvoice returns a copy of an invoice; false for unknown ids. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "GetInvoice",
+        "params": [
+          {
+            "Name": "id",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_GetReceipt",
+      "description": "Receipt returns a copy of the receipt. Found is false for unknown ids. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "GetReceipt",
+        "params": [
+          {
+            "Name": "id",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_InvoicePayer",
+      "description": "InvoicePayer returns the payer of a paid invoice, or \"\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "InvoicePayer",
+        "params": [
+          {
+            "Name": "id",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_IsApproved",
+      "description": "IsApproved reports whether a levy with that name is approved in the zone. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone",
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IsApproved",
+        "params": [
+          {
+            "Name": "zone",
+            "Type": "string"
+          },
+          {
+            "Name": "name",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_IssuerTotals",
+      "description": "IssuerTotals returns \"count=N|onchain=N|attested=N|ugnot=N\" (ugnot = gross on-chain payments received; refunds and corrections are not netted off). Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "IssuerTotals",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_LastReceipt",
+      "description": "LastReceipt returns the payer's latest on-chain receipt id in a zone if it is still valid or disputed, and its block time. Used to gate community boards. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "payer": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payer",
+          "zone"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "LastReceipt",
+        "params": [
+          {
+            "Name": "payer",
+            "Type": "address"
+          },
+          {
+            "Name": "zone",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_LevyInfo",
+      "description": "LevyInfo returns a copy of a levy. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "levyID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone",
+          "levyID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "LevyInfo",
+        "params": [
+          {
+            "Name": "zone",
+            "Type": "string"
+          },
+          {
+            "Name": "levyID",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_Line",
+      "description": "Line returns \"lender|borrower|limit|outstanding|termSeconds|status\", or \"\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Line",
+        "params": [
+          {
+            "Name": "id",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_OpenLine",
+      "description": "OpenLine offers a credit line. It is unusable until the borrower accepts it, so a lender cannot record debts against a dealer who never agreed. Access: supplier or maker. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "borrowerOutlet": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "limitUgnot": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "termSeconds": {
+            "description": "Gno int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "borrowerOutlet",
+          "limitUgnot",
+          "termSeconds"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "OpenLine",
+        "params": [
+          {
+            "Name": "borrowerOutlet",
+            "Type": "address"
+          },
+          {
+            "Name": "limitUgnot",
+            "Type": "int64"
+          },
+          {
+            "Name": "termSeconds",
+            "Type": "int64"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_OutletStats",
+      "description": "OutletStats returns \"sold=N|clones=N\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "OutletStats",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_Paid",
+      "description": "Paid returns the receipt id for a levy period payment, or \"\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "levyID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "payerRef": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "periodKey": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone",
+          "levyID",
+          "payerRef",
+          "periodKey"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Paid",
+        "params": [
+          {
+            "Name": "zone",
+            "Type": "string"
+          },
+          {
+            "Name": "levyID",
+            "Type": "string"
+          },
+          {
+            "Name": "payerRef",
+            "Type": "string"
+          },
+          {
+            "Name": "periodKey",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_Pay",
+      "description": "Pay settles an invoice on-chain: exact amount, open, unexpired. Funds are forwarded to the issuer's active payee in the same transaction. Access: anyone; payable. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "invoiceID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Pay",
+        "params": [
+          {
+            "Name": "invoiceID",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_PayFor",
+      "description": "PayFor settles an invoice in wrapped GNOT (1:1 with GNOT) for payer. Only realms allowlisted for PayFor may call it, after approving this realm for the amount. Core pulls the tokens straight to the payee itself, so a receipt cannot exist without the transfer. Access: integrator allowlisted for PayFor. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "invoiceID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "payerAddr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceID",
+          "payerAddr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "PayFor",
+        "params": [
+          {
+            "Name": "invoiceID",
+            "Type": "string"
+          },
+          {
+            "Name": "payerAddr",
+            "Type": "address"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_PayLevy",
+      "description": "PayLevy pays a levy on-chain. The funds are forwarded to the collector's active payee in the same transaction. The double-payment check runs before any transfer. Access: anyone; payable. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "collectorAddr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "levyID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "payerRef": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "periodKey": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone",
+          "levyID",
+          "payerRef",
+          "periodKey",
+          "collectorAddr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "PayLevy",
+        "params": [
+          {
+            "Name": "zone",
+            "Type": "string"
+          },
+          {
+            "Name": "levyID",
+            "Type": "string"
+          },
+          {
+            "Name": "payerRef",
+            "Type": "string"
+          },
+          {
+            "Name": "periodKey",
+            "Type": "string"
+          },
+          {
+            "Name": "collectorAddr",
+            "Type": "address"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_PayeeOf",
+      "description": "PayeeOf returns the active payee of an active subject, else \"\". Pending payees are never used. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "subject": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "PayeeOf",
+        "params": [
+          {
+            "Name": "subject",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_ProposePayee",
+      "description": "ProposePayee starts a payee change with a 24-hour cooling period. Access: the subject. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "bankCommitHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "newPayee": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "newPayee",
+          "bankCommitHex"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "ProposePayee",
+        "params": [
+          {
+            "Name": "newPayee",
+            "Type": "address"
+          },
+          {
+            "Name": "bankCommitHex",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_Recall",
+      "description": "Recall marks a batch recalled. Batch maker or any active regulator. Access: the batch's maker, or a regulator. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "reasonCode": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID",
+          "reasonCode"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Recall",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "reasonCode",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_ReceiptCount",
+      "description": "ReceiptCount returns how many receipts exist. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "ReceiptCount",
+        "params": [],
+        "write": false
+      }
+    },
+    {
+      "name": "core_ReceiptStatus",
+      "description": "ReceiptStatus returns the status string or \"UNKNOWN\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "ReceiptStatus",
+        "params": [
+          {
+            "Name": "id",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_ReceiptsByIssuer",
+      "description": "ReceiptsByIssuer lists receipt ids newest first, 20 per page (page from 0, max 50). Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "page": {
+            "description": "Gno int",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "addr",
+          "page"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "ReceiptsByIssuer",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          },
+          {
+            "Name": "page",
+            "Type": "int"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_RecordCash",
+      "description": "RecordCash records a cash payment as an attested receipt. Authorised collectors only. Access: active collector of the zone. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "codeHashHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "levyID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "payerRef": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "periodKey": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          },
+          "zone": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone",
+          "levyID",
+          "payerRef",
+          "periodKey",
+          "codeHashHex"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "RecordCash",
+        "params": [
+          {
+            "Name": "zone",
+            "Type": "string"
+          },
+          {
+            "Name": "levyID",
+            "Type": "string"
+          },
+          {
+            "Name": "payerRef",
+            "Type": "string"
+          },
+          {
+            "Name": "periodKey",
+            "Type": "string"
+          },
+          {
+            "Name": "codeHashHex",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_Refund",
+      "description": "Refund returns exactly the original on-chain amount to the payer. Issuer only, payable. Creates a refund receipt linked to the original. Receipts settled in wrapped GNOT are refunded in native GNOT, 1:1. Access: the receipt's issuer; payable. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "receiptID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Refund",
+        "params": [
+          {
+            "Name": "receiptID",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_RegisterBatch",
+      "description": "RegisterBatch records a batch's Merkle root. Makers only. The provider must be an active provider. Access: maker. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "category": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "count": {
+            "description": "Gno int",
+            "type": "integer"
+          },
+          "expiry": {
+            "description": "Gno int",
+            "type": "integer"
+          },
+          "product": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "providerAddr": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "rootHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID",
+          "category",
+          "product",
+          "providerAddr",
+          "expiry",
+          "rootHex",
+          "count"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "RegisterBatch",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "category",
+            "Type": "string"
+          },
+          {
+            "Name": "product",
+            "Type": "string"
+          },
+          {
+            "Name": "providerAddr",
+            "Type": "address"
+          },
+          {
+            "Name": "expiry",
+            "Type": "int"
+          },
+          {
+            "Name": "rootHex",
+            "Type": "string"
+          },
+          {
+            "Name": "count",
+            "Type": "int"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_Repay",
+      "description": "Repay settles part or all of the balance, oldest advance first, and forwards the coins to the lender's payee. The receipt is \"late\" if any part pays an overdue advance. Access: the line's borrower; payable. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "lineID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lineID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Repay",
+        "params": [
+          {
+            "Name": "lineID",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_RiskFlags",
+      "description": "RiskFlags lists a dealer's risks, or \"NONE\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "borrower": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "borrower"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "RiskFlags",
+        "params": [
+          {
+            "Name": "borrower",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_SelfDealing",
+      "description": "SelfDealing reports whether payer and issuer belong to the same registered party: the same address, or actors under the same issuer. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "issuer": {
+            "description": "Gno address",
+            "type": "string"
+          },
+          "payer": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payer",
+          "issuer"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "SelfDealing",
+        "params": [
+          {
+            "Name": "payer",
+            "Type": "address"
+          },
+          {
+            "Name": "issuer",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_Sell",
+      "description": "Sell records the sale of a pack by an active outlet. The first sale sets the spent bit and creates a purchase receipt (returns \"SOLD\"). A duplicate is recorded as clone evidence and returns \"CLONE\" (deliberately not a panic). Access: active outlet. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "hHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "index": {
+            "description": "Gno int",
+            "type": "integer"
+          },
+          "proofHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID",
+          "index",
+          "hHex",
+          "proofHex"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Sell",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "index",
+            "Type": "int"
+          },
+          {
+            "Name": "hHex",
+            "Type": "string"
+          },
+          {
+            "Name": "proofHex",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_SetLimit",
+      "description": "SetLimit changes the limit. Raising it needs the borrower to accept again. Access: the line's lender. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limitUgnot": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "lineID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lineID",
+          "limitUgnot"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "SetLimit",
+        "params": [
+          {
+            "Name": "lineID",
+            "Type": "string"
+          },
+          {
+            "Name": "limitUgnot",
+            "Type": "int64"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_SoldBy",
+      "description": "SoldBy returns the outlet that sold a pack, or \"\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "index": {
+            "description": "Gno int",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batchID",
+          "index"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "SoldBy",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "index",
+            "Type": "int"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_SoldCodeHash",
+      "description": "SoldCodeHash returns the code hash of a sold pack, or \"\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "index": {
+            "description": "Gno int",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batchID",
+          "index"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "SoldCodeHash",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "index",
+            "Type": "int"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_Stats",
+      "description": "Stats returns the raw history behind the score. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addr"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Stats",
+        "params": [
+          {
+            "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "core_Today",
+      "description": "Today returns the block date as YYYYMMDD. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Today",
+        "params": [],
+        "write": false
+      }
+    },
+    {
+      "name": "core_Unrecall",
+      "description": "Unrecall lifts a recall. The recall stays in the alert log. Access: the batch's maker, or a regulator. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Unrecall",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "core_VerifyPayee",
+      "description": "VerifyPayee compares a bank commitment to the subject's active one. Returns MATCH, NO_MATCH, CHANGED_PENDING, REVOKED or UNKNOWN. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "bankCommitHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "bankCommitHex"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "VerifyPayee",
+        "params": [
+          {
+            "Name": "subject",
+            "Type": "address"
+          },
+          {
+            "Name": "bankCommitHex",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    }
+  ]
+}

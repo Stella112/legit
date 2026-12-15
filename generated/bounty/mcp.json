@@ -1,0 +1,323 @@
+{
+  "chainId": "onyx-1",
+  "pkgPath": "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1",
+  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "tools": [
+    {
+      "name": "bounty_ApproveClaim",
+      "description": "ApproveClaim pays a pending claim. Makers cannot approve: only a regulator can. Access: regulator. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "claimID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claimID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "ApproveClaim",
+        "params": [
+          {
+            "Name": "claimID",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "bounty_ClaimStatus",
+      "description": "ClaimStatus returns pending, paid, rejected or UNKNOWN. Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Gno string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "ClaimStatus",
+        "params": [
+          {
+            "Name": "id",
+            "Type": "string"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "bounty_CommitClaim",
+      "description": "CommitClaim records hex(sha256(\"legit/commit|\" + code + \"|\" + caller + \"|\" + nonce)). Access: anyone. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "commitHex": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commitHex"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "CommitClaim",
+        "params": [
+          {
+            "Name": "commitHex",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "bounty_Fund",
+      "description": "Fund adds the attached coins to the caller's pool and sets the reward per pack and the cap per batch. Access: maker; payable. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchCapUgnot": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "rewardUgnot": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rewardUgnot",
+          "batchCapUgnot"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Fund",
+        "params": [
+          {
+            "Name": "rewardUgnot",
+            "Type": "int64"
+          },
+          {
+            "Name": "batchCapUgnot",
+            "Type": "int64"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "bounty_Pool",
+      "description": "Pool returns \"balance=N|reserved=N|reward=N|batchCap=N\". Access: anyone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "maker": {
+            "description": "Gno address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "maker"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "_gno": {
+        "func": "Pool",
+        "params": [
+          {
+            "Name": "maker",
+            "Type": "address"
+          }
+        ],
+        "write": false
+      }
+    },
+    {
+      "name": "bounty_RejectClaim",
+      "description": "RejectClaim releases the reserved reward. The pack stays closed, because its code is public by now. If no regulator acts within 30 days, the maker may reject. Access: regulator, or the maker after 30 days. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "claimID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claimID"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "RejectClaim",
+        "params": [
+          {
+            "Name": "claimID",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "bounty_RevealClaim",
+      "description": "RevealClaim opens a commitment at least one block later and reserves the reward. Registered makers, providers, outlets, collectors and offices can never claim. Access: whoever committed. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "batchID": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "code": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "index": {
+            "description": "Gno int",
+            "type": "integer"
+          },
+          "nonce": {
+            "description": "Gno string",
+            "type": "string"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchID",
+          "index",
+          "code",
+          "nonce"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "RevealClaim",
+        "params": [
+          {
+            "Name": "batchID",
+            "Type": "string"
+          },
+          {
+            "Name": "index",
+            "Type": "int"
+          },
+          {
+            "Name": "code",
+            "Type": "string"
+          },
+          {
+            "Name": "nonce",
+            "Type": "string"
+          }
+        ],
+        "write": true
+      }
+    },
+    {
+      "name": "bounty_Withdraw",
+      "description": "Withdraw returns unreserved funds once 7 days have passed since the last funding. Access: the pool's maker. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amountUgnot": {
+            "description": "Gno int64",
+            "type": "integer"
+          },
+          "send": {
+            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountUgnot"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "_gno": {
+        "func": "Withdraw",
+        "params": [
+          {
+            "Name": "amountUgnot",
+            "Type": "int64"
+          }
+        ],
+        "write": true
+      }
+    }
+  ]
+}
