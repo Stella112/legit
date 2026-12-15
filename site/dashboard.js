@@ -62,7 +62,7 @@ async function loadHome() {
       } catch { return {}; }
     }));
     body.replaceChildren(...rows.map((r, i) => {
-      const amt = (details[i].amount || "").replace(/\s*\((?:the naira|[0-9]+ ugnot|NGN).*\)$/, "").replace(/^none recorded.*$/, "sale record").replace(/^\(?,? *entered by the issuer\)?$/, "sale record"); // Onyx core/v2 prints an empty amount this way
+      const amt = (details[i].amount || "").replace(/\s*\((?:the naira|[0-9]+ ugnot|NGN).*\)$/, "").replace(/^none recorded.*$/, "sale record").replace(/^\s*\(?,?\s*entered by the issuer\)?\s*$/, "sale record"); // Onyx core/v2 prints an empty amount this way
       return el("tr", {},
         el("td", {}, link(page("core", "receipt/" + r[1]), r[1])),
         el("td", {}, r[2]),
