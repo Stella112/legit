@@ -25,3 +25,8 @@
 - `Eligibility` gains `overdueUgnot=<n>` right after `overdue=<n>`. The description promises overdue amounts; the count stays for compatibility. Consumers should parse key=value pairs, not positions.
 - "Revenue offices and market associations" both use the registry kind `office`. registry/v1 is already live on Onyx and unchanged, so no new kind was added.
 - Onyx core/v2 keeps the cosmetic purchase-receipt amount bug (Render only; no data or logic affected). The fix ships in the mainnet core/v1. Redeploying Onyx as core/v3 would mean re-seeding everything for a display fix.
+
+## 2026-12-15, website
+- The owner approved a one-page website (the mandate had listed a frontend as out of scope). `site/` is static HTML, CSS and JS with no dependencies, served by GitHub Pages. Its pack checker hashes the code in the browser and calls core.CheckHash with a vm/qeval read; nothing is written and the code never leaves the device. CSP allows only the two Gno RPC hosts.
+- Sample buttons use only AMX-2412 packs 0 and 1 on Onyx, whose codes are already public on chain (bounty RevealClaim and ReviewPack). No other code is published.
+- The site reads Onyx by default until mainnet is deployed; `?net=mainnet` switches.

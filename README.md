@@ -5,6 +5,7 @@
 Legit is a commercial trust protocol on [Gno.land](https://gno.land). Its core is one shared record, the **verifiable receipt**: who issued what, for what, how it was settled, and with what proof. Product checks, market levies, payments, supplier credit, reviews and boards all write or read that receipt.
 
 - Testnet (Onyx): [gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2). All seven packages are live there and passed GPAS.
+- Website with a pack checker: https://stella112.github.io/legit/ (reads live from the chain; source in [site/](site/))
 - Mainnet: not deployed yet
 - Demo video: not recorded yet
 

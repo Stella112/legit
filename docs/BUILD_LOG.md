@@ -58,3 +58,6 @@
 - 15:00 UTC vm/qrender: invoice/I2 status paid, receipt R10; receipt/R10 kind invoice, onchain, "N200 · 0.02 wrapped GNOT", paid through swap/v1; social seller page for Ade: score 52, 1 review, risk flags CLONES.
 - 15:00 UTC `tools/generate.sh onyx` (VPS): registry/v1 13 reads 9 writes; core/v2 29 reads 25 writes; social/v1 2/6; bounty/v1 2/6; swap/v1 0/1; wugnot 3/5. Copied generated/ and bot/sdk back; core docs show the overdueUgnot comment and core/v2 paths.
 - Bot with the regenerated SDK: `tsc --noEmit` clean, `node --test` 9/9 (new test: gnoweb markdown escapes stripped from chat replies, e.g. `Ade Pharmacy \(sample\)`). Live reads against Onyx through the bot: /invoice I2, /levy, /collector, /eligibility all answer correctly.
+
+## 2026-12-15, website
+- Local test (python http.server on 127.0.0.1, browser pane) against live Onyx core/v2: sold-pack sample -> "Verified sale, Sold by Ade Pharmacy (sample), recorded at block 1879839"; cloned-pack sample -> "Suspected clone (1 extra sale)"; wrong code -> "Unknown code" with no network request; forged label -> "Wrong provider"; malformed QR -> "That is not a Legit QR code". Resource timing shows only site files and three abci_query reads carrying the code hash, never the code. No console errors under the CSP. Checked at 375x812 (light) and desktop (dark).

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://rpc.onyx.testnets.gno.land https://rpc.gno.land; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Legit: check it's real</title>
+<meta name="description" content="Legit is a commercial trust protocol on Gno.land. Check a pack, pay the right person, turn honest trade into credit.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f4a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#"><span class="mark" aria-hidden="true"></span>Legit</a>
+    <nav><a href="#check">Check a pack</a><a href="#how">How it works</a><a href="#live">Live pages</a><a href="https://github.com/Stella112/legit">Code</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">A commercial trust protocol on Gno.land</p>
+      <h1>Check it's real. Pay the right person. Turn honest trade into credit.</h1>
+      <p class="lede">Every sale, levy, payment and loan repayment becomes a <strong>verifiable receipt</strong> on one public record. Anyone can check it for free, with no wallet.</p>
+      <p class="net" id="net-line"></p>
+    </div>
+  </section>
+
+  <section id="check" class="wrap card checker">
+    <h2>Check a pack</h2>
+    <p class="muted">Enter the text from the pack's QR code and the code under the scratch panel. Your code is hashed on this device. Only the hash is sent, as a free read: nothing is written on-chain and nothing is stored.</p>
+    <form id="check-form" autocomplete="off">
+      <label for="qr">QR text</label>
+      <div class="row">
+        <input id="qr" name="qr" placeholder="LEGIT:AMX-2412:1:…" spellcheck="false" required>
+        <button type="button" id="scan" class="ghost" hidden>Scan</button>
+      </div>
+      <label for="code">Scratched code</label>
+      <input id="code" name="code" placeholder="10 letters and digits" spellcheck="false" autocapitalize="characters" required>
+      <label for="provider">Code provider named on the label <span class="muted">(optional)</span></label>
+      <input id="provider" name="provider" maxlength="64" placeholder="e.g. Sample Code Provider" spellcheck="false">
+      <button type="submit" id="go">Check</button>
+    </form>
+    <video id="cam" playsinline muted hidden></video>
+    <div id="result" class="result" hidden role="status" aria-live="polite">
+      <p class="verdict" id="verdict"></p>
+      <p class="detail" id="detail"></p>
+      <p class="note">A valid code proves the code, not the product's physical quality.</p>
+      <div class="actions">
+        <a id="batch-link" class="ghost-link" target="_blank" rel="noopener">See the batch on-chain</a>
+        <button type="button" id="share" class="ghost">Copy a share card</button>
+      </div>
+      <p class="muted small" id="share-note" hidden>Copied. The card names the batch and the result, never a person, an address or your code.</p>
+    </div>
+    <div class="samples">
+      <p class="muted small">No pack to hand? Try a sample pack. Their codes are already public on the test network, because a review and a bounty claim revealed them.</p>
+      <button type="button" class="chip" data-sample="1">Sample: sold pack</button>
+      <button type="button" class="chip" data-sample="0">Sample: cloned pack</button>
+      <button type="button" class="chip" data-sample="bad">Sample: wrong code</button>
+      <button type="button" class="chip" data-sample="forged">Sample: forged label</button>
+    </div>
+  </section>
+
+  <section id="how" class="wrap">
+    <h2>How it works</h2>
+    <div class="grid">
+      <article><h3>Goods</h3><p>A maker registers each batch with a Merkle root of every pack's secret code. An authorised outlet records each sale. A second sale of the same code is kept as clone evidence. Makers and regulators can recall a batch, and an alert goes out.</p></article>
+      <article><h3>Levies</h3><p>Revenue offices and market associations publish approved levies and authorised collectors. Traders pay on-chain, or the collector records cash as a clearly marked <em>attested</em> receipt. A second payment for the same period is refused.</p></article>
+      <article><h3>Legit Pay</h3><p>Only registered sellers invoice, and only to their registered payee. Changing it takes the issuer's approval and a 24-hour cooling period. Money is forwarded in the same transaction, so Legit Pay never holds funds.</p></article>
+      <article><h3>Credit</h3><p>A supplier opens a credit line for a dealer and records stock advanced. Every repayment is a receipt marked on time or late. Any lending app can read the dealer's eligibility. The score informs lenders and never approves credit.</p></article>
+      <article><h3>Swap</h3><p>Pay an invoice with another allowlisted token through GnoSwap. The swap uses a maximum input, a minimum output and a deadline, and reverts if the seller would receive less.</p></article>
+      <article><h3>Bounty</h3><p>Makers fund an isolated pool for clone reports. A claim needs clone evidence, a commit-reveal of the pack code, and an independent regulator's approval. Payouts are capped.</p></article>
+      <article><h3>Social</h3><p>One review per real purchase or receipt. Market boards accept posts only from recent receipt holders. Traders can report a collector pseudonymously with a cash-receipt code.</p></article>
+      <article><h3>abigen</h3><p>Generates Go and TypeScript SDKs, MCP tools for AI agents and API docs from any deployed realm. Reads are free. Writes always need a signer and are never auto-signed.</p></article>
+    </div>
+  </section>
+
+  <section id="live" class="wrap">
+    <h2>Live pages</h2>
+    <p class="muted">Every batch, market, seller, invoice and alert has a public page, rendered straight from the chain. All issuers there are samples, not real companies.</p>
+    <ul class="links" id="live-links"></ul>
+  </section>
+
+  <section class="wrap limits">
+    <h2>Honest limits</h2>
+    <ul>
+      <li>A valid code proves the code, not the product's physical quality.</li>
+      <li>A QR code can be photocopied, so it only counts together with its scratched code.</li>
+      <li>Clone flags are evidence to investigate, not a verdict.</li>
+      <li>GNOT is volatile and Gno.land has no naira price feed. Naira figures are entered by the issuer.</li>
+      <li>Receipt gating reduces fake participation but can't eliminate it. Reports are pseudonymous, not anonymous.</li>
+      <li>The credit score can be gamed, so it only informs lenders.</li>
+      <li>Swaps depend on GnoSwap liquidity.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Legit is open source: <a href="https://github.com/Stella112/legit">github.com/Stella112/legit</a>. This page has no trackers and keeps nothing. Not affiliated with Gno.land.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
