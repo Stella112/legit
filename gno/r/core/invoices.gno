@@ -111,7 +111,8 @@ func CreateInvoice(cur realm, amountUgnot int64, label, purposeHashHex string, t
 
 // Pay settles an invoice on-chain: exact amount, open, unexpired. Funds are forwarded
 // to the issuer's active payee in the same transaction.
-// @auth anyone; payable
+// @auth anyone
+// @payable
 func Pay(cur realm, invoiceID string) {
 	requireDirectUser(cur)
 	inv, ok := getInvoice(invoiceID)
@@ -196,7 +197,8 @@ func Cancel(cur realm, invoiceID string) {
 // Refund returns exactly the original on-chain amount to the payer. Issuer only, payable.
 // Creates a refund receipt linked to the original. Receipts settled in wrapped GNOT
 // are refunded in native GNOT, 1:1.
-// @auth the receipt's issuer; payable
+// @auth the receipt's issuer
+// @payable
 func Refund(cur realm, receiptID string) {
 	requireDirectUser(cur)
 	r, ok := getReceipt(receiptID)

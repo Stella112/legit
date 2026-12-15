@@ -28,6 +28,7 @@ func fail(code string) { panic("legit: " + code) }
 // *POOL*) and is ignored when paying with wugnot itself. At most maxIn is spent, the
 // deadline is unix seconds, and anything left over goes back to the caller.
 // @auth anyone, called directly
+// @gas 200_000_000 (measured 168M through a GnoSwap route on Onyx)
 func PayInvoice(cur realm, invoiceID, token string, maxIn int64, route string, deadline int64) {
 	// Direct user calls only: this also stops a token in the route from re-entering.
 	if !cur.Previous().IsUserCall() {

@@ -12,10 +12,6 @@
           "claimID": {
             "description": "Gno string",
             "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
           }
         },
         "required": [
@@ -30,12 +26,14 @@
       },
       "_gno": {
         "func": "ApproveClaim",
+        "gas": 50000000,
         "params": [
           {
             "Name": "claimID",
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -68,6 +66,12 @@
             "Type": "string"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "string"
+          }
+        ],
         "write": false
       }
     },
@@ -79,10 +83,6 @@
         "properties": {
           "commitHex": {
             "description": "Gno string",
-            "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
             "type": "string"
           }
         },
@@ -98,12 +98,14 @@
       },
       "_gno": {
         "func": "CommitClaim",
+        "gas": 50000000,
         "params": [
           {
             "Name": "commitHex",
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -122,7 +124,8 @@
             "type": "integer"
           },
           "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
+            "description": "coins to attach, e.g. 1000ugnot",
+            "pattern": "^[0-9]+ugnot$",
             "type": "string"
           }
         },
@@ -139,6 +142,7 @@
       },
       "_gno": {
         "func": "Fund",
+        "gas": 50000000,
         "params": [
           {
             "Name": "rewardUgnot",
@@ -149,6 +153,7 @@
             "Type": "int64"
           }
         ],
+        "payable": true,
         "write": true
       }
     },
@@ -181,6 +186,12 @@
             "Type": "address"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "string"
+          }
+        ],
         "write": false
       }
     },
@@ -192,10 +203,6 @@
         "properties": {
           "claimID": {
             "description": "Gno string",
-            "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
             "type": "string"
           }
         },
@@ -211,12 +218,14 @@
       },
       "_gno": {
         "func": "RejectClaim",
+        "gas": 50000000,
         "params": [
           {
             "Name": "claimID",
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -241,10 +250,6 @@
           "nonce": {
             "description": "Gno string",
             "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
           }
         },
         "required": [
@@ -262,6 +267,7 @@
       },
       "_gno": {
         "func": "RevealClaim",
+        "gas": 50000000,
         "params": [
           {
             "Name": "batchID",
@@ -280,6 +286,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -292,10 +299,6 @@
           "amountUgnot": {
             "description": "Gno int64",
             "type": "integer"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
           }
         },
         "required": [
@@ -310,14 +313,17 @@
       },
       "_gno": {
         "func": "Withdraw",
+        "gas": 50000000,
         "params": [
           {
             "Name": "amountUgnot",
             "Type": "int64"
           }
         ],
+        "payable": false,
         "write": true
       }
     }
-  ]
+  ],
+  "types": {}
 }

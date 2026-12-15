@@ -148,7 +148,8 @@ func RecordCash(cur realm, zone, levyID, payerRef, periodKey, codeHashHex string
 
 // PayLevy pays a levy on-chain. The funds are forwarded to the collector's active payee
 // in the same transaction. The double-payment check runs before any transfer.
-// @auth anyone; payable
+// @auth anyone
+// @payable
 func PayLevy(cur realm, zone, levyID, payerRef, periodKey string, collectorAddr address) {
 	requireDirectUser(cur)
 	if !registry.IsCollector(collectorAddr, zone) {

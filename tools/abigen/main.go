@@ -61,7 +61,7 @@ func run(pkg, remote, chain, dir, out, name string) error {
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		return err
 	}
-	goSrc, err := GenGo(api)
+	goSrc, qevalSrc, err := GenGo(api)
 	if err != nil {
 		return err
 	}
@@ -69,7 +69,7 @@ func run(pkg, remote, chain, dir, out, name string) error {
 	if err != nil {
 		return err
 	}
-	for f, body := range map[string]string{"sdk.ts": GenTS(api), "sdk.go": goSrc, "mcp.json": mcp, "API.md": GenDocs(api)} {
+	for f, body := range map[string]string{"sdk.ts": GenTS(api), "sdk.go": goSrc, "qeval.go": qevalSrc, "mcp.json": mcp, "API.md": GenDocs(api)} {
 		if err := os.WriteFile(filepath.Join(out, f), []byte(body), 0o644); err != nil {
 			return err
 		}

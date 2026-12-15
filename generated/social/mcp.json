@@ -13,10 +13,6 @@
             "description": "Gno string",
             "type": "string"
           },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
-          },
           "text": {
             "description": "Gno string",
             "type": "string"
@@ -35,6 +31,7 @@
       },
       "_gno": {
         "func": "Alert",
+        "gas": 50000000,
         "params": [
           {
             "Name": "batchID",
@@ -45,6 +42,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -54,10 +52,6 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
-          },
           "text": {
             "description": "Gno string",
             "type": "string"
@@ -80,6 +74,7 @@
       },
       "_gno": {
         "func": "Post",
+        "gas": 50000000,
         "params": [
           {
             "Name": "zone",
@@ -90,6 +85,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -109,10 +105,6 @@
           },
           "receiptID": {
             "description": "Gno string",
-            "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
             "type": "string"
           },
           "text": {
@@ -140,6 +132,7 @@
       },
       "_gno": {
         "func": "ReportCollector",
+        "gas": 50000000,
         "params": [
           {
             "Name": "zone",
@@ -162,6 +155,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -177,10 +171,6 @@
           },
           "receiptID": {
             "description": "Gno string",
-            "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
             "type": "string"
           },
           "stars": {
@@ -207,6 +197,7 @@
       },
       "_gno": {
         "func": "ReviewAttested",
+        "gas": 50000000,
         "params": [
           {
             "Name": "receiptID",
@@ -225,6 +216,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -245,10 +237,6 @@
           "index": {
             "description": "Gno int",
             "type": "integer"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
           },
           "stars": {
             "description": "Gno int",
@@ -275,6 +263,7 @@
       },
       "_gno": {
         "func": "ReviewPack",
+        "gas": 50000000,
         "params": [
           {
             "Name": "batchID",
@@ -297,6 +286,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -308,10 +298,6 @@
         "properties": {
           "receiptID": {
             "description": "Gno string",
-            "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
             "type": "string"
           },
           "stars": {
@@ -337,6 +323,7 @@
       },
       "_gno": {
         "func": "ReviewReceipt",
+        "gas": 50000000,
         "params": [
           {
             "Name": "receiptID",
@@ -351,6 +338,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -381,6 +369,12 @@
           {
             "Name": "subject",
             "Type": "address"
+          }
+        ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "int"
           }
         ],
         "write": false
@@ -415,8 +409,15 @@
             "Type": "address"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "string"
+          }
+        ],
         "write": false
       }
     }
-  ]
+  ],
+  "types": {}
 }

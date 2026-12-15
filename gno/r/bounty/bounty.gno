@@ -81,7 +81,8 @@ func send(cur realm, to address, amt int64) {
 
 // Fund adds the attached coins to the caller's pool and sets the reward per pack and
 // the cap per batch.
-// @auth maker; payable
+// @auth maker
+// @payable
 func Fund(cur realm, rewardUgnot, batchCapUgnot int64) {
 	if !cur.Previous().IsUserCall() {
 		fail("NOT_ALLOWED")

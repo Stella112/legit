@@ -41,6 +41,12 @@
             "Type": "address"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "int64"
+          }
+        ],
         "write": false
       }
     },
@@ -53,10 +59,6 @@
           "amount": {
             "description": "Gno int64",
             "type": "integer"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
           },
           "spender": {
             "description": "Gno address",
@@ -76,6 +78,7 @@
       },
       "_gno": {
         "func": "Approve",
+        "gas": 50000000,
         "params": [
           {
             "Name": "spender",
@@ -86,6 +89,7 @@
             "Type": "int64"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -118,6 +122,12 @@
             "Type": "address"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "int64"
+          }
+        ],
         "write": false
       }
     },
@@ -126,12 +136,7 @@
       "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
-        "properties": {
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": [],
         "type": "object"
       },
@@ -142,7 +147,9 @@
       },
       "_gno": {
         "func": "Deposit",
+        "gas": 50000000,
         "params": [],
+        "payable": false,
         "write": true
       }
     },
@@ -163,6 +170,12 @@
       "_gno": {
         "func": "TotalSupply",
         "params": [],
+        "results": [
+          {
+            "Name": "",
+            "Type": "int64"
+          }
+        ],
         "write": false
       }
     },
@@ -175,10 +188,6 @@
           "amount": {
             "description": "Gno int64",
             "type": "integer"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
           },
           "to": {
             "description": "Gno address",
@@ -198,6 +207,7 @@
       },
       "_gno": {
         "func": "Transfer",
+        "gas": 50000000,
         "params": [
           {
             "Name": "to",
@@ -208,6 +218,7 @@
             "Type": "int64"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -223,10 +234,6 @@
           },
           "from": {
             "description": "Gno address",
-            "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
             "type": "string"
           },
           "to": {
@@ -248,6 +255,7 @@
       },
       "_gno": {
         "func": "TransferFrom",
+        "gas": 50000000,
         "params": [
           {
             "Name": "from",
@@ -262,6 +270,7 @@
             "Type": "int64"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -274,10 +283,6 @@
           "amount": {
             "description": "Gno int64",
             "type": "integer"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
           }
         },
         "required": [
@@ -292,14 +297,17 @@
       },
       "_gno": {
         "func": "Withdraw",
+        "gas": 50000000,
         "params": [
           {
             "Name": "amount",
             "Type": "int64"
           }
         ],
+        "payable": false,
         "write": true
       }
     }
-  ]
+  ],
+  "types": {}
 }

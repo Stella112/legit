@@ -7,6 +7,7 @@ import (
 	"go/token"
 	"go/types"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -17,15 +18,38 @@ type Func struct {
 	Doc     string // prose, tags removed
 	Auth    string // from "@auth", empty when undocumented
 	Public  bool   // from "@public"
+	Payable bool   // from "@payable" (or "payable" in @auth): the call may carry coins
+	Gas     int64  // from "@gas N": gas to request for a write; 0 means the default
 	Write   bool   // first parameter is a realm: needs a signed transaction
 	Params  []Param
-	Results []string
-	Skip    string // why it cannot be called from outside, if so
+	Results []Param // Name is empty for unnamed results
+	Skip    string  // why it cannot be called from outside, if so
 }
+
+// DefaultGas is requested for writes without an @gas tag.
+const DefaultGas = 50_000_000
+
+// GasWanted is the gas to request for a write.
+func (f Func) GasWanted() int64 {
+	if f.Gas > 0 {
+		return f.Gas
+	}
+	return DefaultGas
+}
+
+// GasFee pays 0.001 ugnot per unit of gas, the price both networks accept.
+func (f Func) GasFee() int64 { return max(1, f.GasWanted()/1000) }
 
 type API struct {
 	Pkg, Name, Remote, ChainID string
 	Funcs                      []Func
+	Types                      map[string][]Param // exported struct types: fields in order
+}
+
+// Struct returns the fields of a result type declared by this realm, if it is one.
+func (a *API) Struct(t string) ([]Param, bool) {
+	f, ok := a.Types[t]
+	return f, ok
 }
 
 var primitives = map[string]bool{
@@ -41,7 +65,7 @@ func Parse(pkg string, files map[string]string) (*API, error) {
 	if len(files) == 0 {
 		return nil, errors.New("no source files")
 	}
-	api := &API{Pkg: pkg}
+	api := &API{Pkg: pkg, Types: map[string][]Param{}}
 	names := make([]string, 0, len(files))
 	for n := range files {
 		names = append(names, n)
@@ -54,6 +78,27 @@ func Parse(pkg string, files map[string]string) (*API, error) {
 			return nil, err
 		}
 		for _, d := range f.Decls {
+			if gd, ok := d.(*ast.GenDecl); ok && gd.Tok == token.TYPE {
+				for _, sp := range gd.Specs {
+					ts := sp.(*ast.TypeSpec)
+					st, ok := ts.Type.(*ast.StructType)
+					if !ok || !ts.Name.IsExported() || ts.TypeParams != nil {
+						continue
+					}
+					var fields []Param
+					for _, fl := range st.Fields.List {
+						ty := types.ExprString(fl.Type)
+						if len(fl.Names) == 0 { // embedded: field named after its type
+							fields = append(fields, Param{ty, ty})
+						}
+						for _, n := range fl.Names {
+							fields = append(fields, Param{n.Name, ty})
+						}
+					}
+					api.Types[ts.Name.Name] = fields
+				}
+				continue
+			}
 			fd, ok := d.(*ast.FuncDecl)
 			if !ok || fd.Recv != nil || !fd.Name.IsExported() || fd.Name.Name == "Render" {
 				continue
@@ -73,8 +118,20 @@ func toFunc(fd *ast.FuncDecl) Func {
 		switch {
 		case strings.HasPrefix(t, "@auth "):
 			fn.Auth = strings.TrimSpace(t[6:])
+			// Older sources wrote "@auth x; payable"; keep reading that form.
+			for _, part := range strings.Split(fn.Auth, ";") {
+				if strings.TrimSpace(part) == "payable" {
+					fn.Payable = true
+				}
+			}
 		case t == "@public":
 			fn.Public = true
+		case t == "@payable":
+			fn.Payable = true
+		case strings.HasPrefix(t, "@gas "):
+			if w := strings.Fields(t[5:]); len(w) > 0 { // "@gas 200_000_000 (why)"
+				fn.Gas, _ = strconv.ParseInt(strings.ReplaceAll(w[0], "_", ""), 10, 64)
+			}
 		case t != "":
 			prose = append(prose, t)
 		}
@@ -95,8 +152,12 @@ func toFunc(fd *ast.FuncDecl) Func {
 	}
 	if fd.Type.Results != nil {
 		for _, r := range fd.Type.Results.List {
-			for i := 0; i < max(1, len(r.Names)); i++ {
-				fn.Results = append(fn.Results, types.ExprString(r.Type))
+			ty := types.ExprString(r.Type)
+			if len(r.Names) == 0 {
+				fn.Results = append(fn.Results, Param{"", ty})
+			}
+			for _, n := range r.Names {
+				fn.Results = append(fn.Results, Param{n.Name, ty})
 			}
 		}
 	}
@@ -107,6 +168,9 @@ func toFunc(fd *ast.FuncDecl) Func {
 	}
 	if fd.Type.TypeParams != nil {
 		fn.Skip = "generic function"
+	}
+	if fn.Payable && !fn.Write {
+		fn.Payable = false // a query cannot carry coins
 	}
 	return fn
 }

@@ -21,10 +21,6 @@
             "description": "Gno string",
             "type": "string"
           },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
-          },
           "zone": {
             "description": "Gno string",
             "type": "string"
@@ -45,6 +41,7 @@
       },
       "_gno": {
         "func": "AddIssuer",
+        "gas": 50000000,
         "params": [
           {
             "Name": "addr",
@@ -63,6 +60,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -82,10 +80,6 @@
           },
           "name": {
             "description": "Gno string",
-            "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
             "type": "string"
           },
           "zone": {
@@ -108,6 +102,7 @@
       },
       "_gno": {
         "func": "AddOutlet",
+        "gas": 50000000,
         "params": [
           {
             "Name": "addr",
@@ -126,6 +121,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -146,6 +142,12 @@
       "_gno": {
         "func": "Admin",
         "params": [],
+        "results": [
+          {
+            "Name": "",
+            "Type": "address"
+          }
+        ],
         "write": false
       }
     },
@@ -162,10 +164,6 @@
           "pkgPath": {
             "description": "Gno string",
             "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
           }
         },
         "required": [
@@ -181,6 +179,7 @@
       },
       "_gno": {
         "func": "AllowIntegrator",
+        "gas": 50000000,
         "params": [
           {
             "Name": "pkgPath",
@@ -191,6 +190,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -200,10 +200,6 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
-          },
           "symbol": {
             "description": "Gno string",
             "type": "string"
@@ -226,6 +222,7 @@
       },
       "_gno": {
         "func": "AllowToken",
+        "gas": 50000000,
         "params": [
           {
             "Name": "tokenPath",
@@ -236,6 +233,7 @@
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -277,6 +275,12 @@
             "Type": "string"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "bool"
+          }
+        ],
         "write": false
       }
     },
@@ -309,6 +313,12 @@
             "Type": "address"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "bool"
+          }
+        ],
         "write": false
       }
     },
@@ -339,6 +349,12 @@
           {
             "Name": "addr",
             "Type": "address"
+          }
+        ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "bool"
           }
         ],
         "write": false
@@ -382,6 +398,12 @@
             "Type": "string"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "bool"
+          }
+        ],
         "write": false
       }
     },
@@ -423,6 +445,12 @@
             "Type": "string"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "bool"
+          }
+        ],
         "write": false
       }
     },
@@ -453,6 +481,12 @@
           {
             "Name": "addr",
             "Type": "address"
+          }
+        ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "bool"
           }
         ],
         "write": false
@@ -487,6 +521,12 @@
             "Type": "address"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "string"
+          }
+        ],
         "write": false
       }
     },
@@ -516,6 +556,12 @@
         "params": [
           {
             "Name": "addr",
+            "Type": "address"
+          }
+        ],
+        "results": [
+          {
+            "Name": "",
             "Type": "address"
           }
         ],
@@ -551,6 +597,12 @@
             "Type": "address"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "string"
+          }
+        ],
         "write": false
       }
     },
@@ -583,6 +635,12 @@
             "Type": "address"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "string"
+          }
+        ],
         "write": false
       }
     },
@@ -594,10 +652,6 @@
         "properties": {
           "pkgPath": {
             "description": "Gno string",
-            "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
             "type": "string"
           }
         },
@@ -613,12 +667,14 @@
       },
       "_gno": {
         "func": "RevokeIntegrator",
+        "gas": 50000000,
         "params": [
           {
             "Name": "pkgPath",
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -628,10 +684,6 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
-          },
           "tokenPath": {
             "description": "Gno string",
             "type": "string"
@@ -649,12 +701,14 @@
       },
       "_gno": {
         "func": "RevokeToken",
+        "gas": 50000000,
         "params": [
           {
             "Name": "tokenPath",
             "Type": "string"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -671,10 +725,6 @@
           "addr": {
             "description": "Gno address",
             "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
           }
         },
         "required": [
@@ -690,6 +740,7 @@
       },
       "_gno": {
         "func": "SetIssuerActive",
+        "gas": 50000000,
         "params": [
           {
             "Name": "addr",
@@ -700,6 +751,7 @@
             "Type": "bool"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -716,10 +768,6 @@
           "addr": {
             "description": "Gno address",
             "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
           }
         },
         "required": [
@@ -735,6 +783,7 @@
       },
       "_gno": {
         "func": "SetOutletActive",
+        "gas": 50000000,
         "params": [
           {
             "Name": "addr",
@@ -745,6 +794,7 @@
             "Type": "bool"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -777,6 +827,12 @@
             "Type": "string"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "bool"
+          }
+        ],
         "write": false
       }
     },
@@ -788,10 +844,6 @@
         "properties": {
           "newAdmin": {
             "description": "Gno address",
-            "type": "string"
-          },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
             "type": "string"
           }
         },
@@ -807,12 +859,14 @@
       },
       "_gno": {
         "func": "TransferAdmin",
+        "gas": 50000000,
         "params": [
           {
             "Name": "newAdmin",
             "Type": "address"
           }
         ],
+        "payable": false,
         "write": true
       }
     },
@@ -845,8 +899,15 @@
             "Type": "address"
           }
         ],
+        "results": [
+          {
+            "Name": "",
+            "Type": "string"
+          }
+        ],
         "write": false
       }
     }
-  ]
+  ],
+  "types": {}
 }

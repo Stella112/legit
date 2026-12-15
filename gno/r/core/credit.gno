@@ -197,7 +197,8 @@ func Advance(cur realm, lineID string, amountUgnot int64, purposeHash string) st
 
 // Repay settles part or all of the balance, oldest advance first, and forwards the
 // coins to the lender's payee. The receipt is "late" if any part pays an overdue advance.
-// @auth the line's borrower; payable
+// @auth the line's borrower
+// @payable
 func Repay(cur realm, lineID string) string {
 	requireDirectUser(cur)
 	l := mustLine(lineID)

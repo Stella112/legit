@@ -24,7 +24,8 @@ type Client struct {
 
 func New(c *gnoclient.Client) *Client { return &Client{Gno: c, PkgPath: defaultPkgPath} }
 
-func (c *Client) read(fn string, args ...any) (string, error) {
+// Read evaluates fn(args...) and returns the decoded values, at least want of them.
+func (c *Client) Read(want int, fn string, args ...any) ([]Value, error) {
 	lits := make([]string, len(args))
 	for i, a := range args {
 		if s, ok := a.(string); ok {
@@ -34,13 +35,32 @@ func (c *Client) read(fn string, args ...any) (string, error) {
 		}
 	}
 	out, _, err := c.Gno.QEval(c.PkgPath, fn+"("+strings.Join(lits, ",")+")")
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	vals, err := ParseQEval(out)
+	if err == nil && len(vals) < want {
+		err = fmt.Errorf("%s returned %d values, want %d", fn, len(vals), want)
+	}
+	return vals, err
+}
+
+// GasFor returns the gas abigen read from the function's @gas tag, or the default.
+func GasFor(fn string) (wanted, fee int64) {
+	if g, ok := gas[fn]; ok {
+		return g, max(1, g/1000)
+	}
+	return 50000000, 50000
 }
 
 func (c *Client) write(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, fn string, args ...any) (*ctypes.ResultBroadcastTxCommit, error) {
 	strs := make([]string, len(args))
 	for i, a := range args {
 		strs[i] = fmt.Sprint(a)
+	}
+	if cfg.GasWanted == 0 {
+		w, f := GasFor(fn)
+		cfg.GasWanted, cfg.GasFee = w, fmt.Sprintf("%dugnot", f)
 	}
 	return c.Gno.Call(cfg, vm.NewMsgCall(caller, send, c.PkgPath, fn, strs))
 }
@@ -51,8 +71,14 @@ func (c *Client) RenderPage(path string) (string, error) {
 	return out, err
 }
 
+// gas holds @gas tags from the source.
+var gas = map[string]int64{}
+
 // PayInvoice: PayInvoice pays an open invoice with token, an allowlisted grc20reg key. First approve this realm to spend maxIn. route is GnoSwap's "IN:OUT:FEE" (hops joined by *POOL*) and is ignored when paying with wugnot itself. At most maxIn is spent, the deadline is unix seconds, and anything left over goes back to the caller.
 // Access: anyone, called directly
 func (c *Client) PayInvoice(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, invoiceID string, token string, maxIn int64, route string, deadline int64) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("PayInvoice is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "PayInvoice", invoiceID, token, maxIn, route, deadline)
 }

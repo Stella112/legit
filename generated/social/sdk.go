@@ -24,7 +24,8 @@ type Client struct {
 
 func New(c *gnoclient.Client) *Client { return &Client{Gno: c, PkgPath: defaultPkgPath} }
 
-func (c *Client) read(fn string, args ...any) (string, error) {
+// Read evaluates fn(args...) and returns the decoded values, at least want of them.
+func (c *Client) Read(want int, fn string, args ...any) ([]Value, error) {
 	lits := make([]string, len(args))
 	for i, a := range args {
 		if s, ok := a.(string); ok {
@@ -34,13 +35,32 @@ func (c *Client) read(fn string, args ...any) (string, error) {
 		}
 	}
 	out, _, err := c.Gno.QEval(c.PkgPath, fn+"("+strings.Join(lits, ",")+")")
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	vals, err := ParseQEval(out)
+	if err == nil && len(vals) < want {
+		err = fmt.Errorf("%s returned %d values, want %d", fn, len(vals), want)
+	}
+	return vals, err
+}
+
+// GasFor returns the gas abigen read from the function's @gas tag, or the default.
+func GasFor(fn string) (wanted, fee int64) {
+	if g, ok := gas[fn]; ok {
+		return g, max(1, g/1000)
+	}
+	return 50000000, 50000
 }
 
 func (c *Client) write(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, fn string, args ...any) (*ctypes.ResultBroadcastTxCommit, error) {
 	strs := make([]string, len(args))
 	for i, a := range args {
 		strs[i] = fmt.Sprint(a)
+	}
+	if cfg.GasWanted == 0 {
+		w, f := GasFor(fn)
+		cfg.GasWanted, cfg.GasFee = w, fmt.Sprintf("%dugnot", f)
 	}
 	return c.Gno.Call(cfg, vm.NewMsgCall(caller, send, c.PkgPath, fn, strs))
 }
@@ -51,52 +71,85 @@ func (c *Client) RenderPage(path string) (string, error) {
 	return out, err
 }
 
+// gas holds @gas tags from the source.
+var gas = map[string]int64{}
+
 // Alert: Alert publishes a batch notice. Recalls and clones also alert automatically.
 // Access: the batch's maker, a regulator, or the admin
 func (c *Client) Alert(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, batchID string, text string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Alert is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Alert", batchID, text)
 }
 
 // Post: Post writes to a market board. The caller needs a receipt from that zone in the last 30 days, and can post once an hour.
 // Access: anyone who paid on-chain in the zone recently
 func (c *Client) Post(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, zone string, text string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Post is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Post", zone, text)
 }
 
 // ReportCollector: ReportCollector reports a registered collector from any address, unlocked by a cash-receipt code from the same zone. Reports are pseudonymous, not anonymous.
 // Access: anyone holding a cash-receipt code from the zone
 func (c *Client) ReportCollector(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, zone string, collectorAddr string, receiptID string, code string, text string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("ReportCollector is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "ReportCollector", zone, collectorAddr, receiptID, code, text)
 }
 
 // ReviewAttested: ReviewAttested reviews the issuer of a cash receipt, unlocked by the receipt code.
 // Access: anyone holding the cash-receipt code
 func (c *Client) ReviewAttested(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, receiptID string, code string, stars int, text string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("ReviewAttested is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "ReviewAttested", receiptID, code, stars, text)
 }
 
 // ReviewPack: ReviewPack reviews the outlet that sold a pack, unlocked once by the pack's secret code. Public output never names the pack; the transaction itself does contain it.
 // Access: anyone holding a sold pack's secret code
 func (c *Client) ReviewPack(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, batchID string, index int, code string, stars int, text string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("ReviewPack is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "ReviewPack", batchID, index, code, stars, text)
 }
 
 // ReviewReceipt: ReviewReceipt reviews the issuer of an on-chain receipt. Once per payment: a correction shares the original's review.
 // Access: the receipt's on-chain payer
 func (c *Client) ReviewReceipt(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, receiptID string, stars int, text string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("ReviewReceipt is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "ReviewReceipt", receiptID, stars, text)
 }
 
 // Score: Score is the full Legit score, including reviews.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) Score(subject string) (string, error) {
-	return c.read("Score", subject)
+func (c *Client) Score(subject string) (r0 int, err error) {
+	vals, err := c.Read(1, "Score", subject)
+	if err != nil {
+		return
+	}
+	if r0, err = decInt(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // Summary: Summary returns "score=NN|reviews=N|average=N.N".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) Summary(subject string) (string, error) {
-	return c.read("Summary", subject)
+func (c *Client) Summary(subject string) (r0 string, err error) {
+	vals, err := c.Read(1, "Summary", subject)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }

@@ -5,24 +5,113 @@ import { TransactionEndpoint } from "@gnolang/tm2-js-client";
 export const PKG_PATH = "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1";
 export const DEFAULT_REMOTE = "https://rpc.onyx.testnets.gno.land:443";
 
-/** Options for writes. funds and maxDeposit are ugnot amounts. */
-export interface TxOptions { funds?: number; maxDeposit?: number }
+/** Options for writes. gasWanted and gasFee default to the values abigen read from @gas. */
+export interface TxOptions { maxDeposit?: number; gasWanted?: number | bigint; gasFee?: number }
+/** Options for payable writes: funds is the ugnot amount sent with the call. */
+export interface PayOptions extends TxOptions { funds?: number }
+
+/** One decoded vm/qeval value. Struct fields and slice elements are in fields, in order. */
+export interface Value { type: string; lit: string; fields?: Value[]; nil?: boolean }
 
 type Arg = string | number | bigint | boolean;
 
 const lit = (v: Arg): string => (typeof v === "string" ? JSON.stringify(v) : String(v));
 
-/** Parses vm/qeval output such as ("text" string) or (12 int64), one result per line. */
+const utf8 = new TextEncoder();
+
+/** Reads a Go-quoted string starting at s[i]; returns the text and the index after the closing quote. */
+function goString(s: string, i: number): [string, number] {
+  const bytes: number[] = [];
+  const simple: Record<string, number> = { a: 7, b: 8, f: 12, n: 10, r: 13, t: 9, v: 11, "\\": 92, '"': 34, "'": 39 };
+  for (i++; i < s.length; ) {
+    const c = s[i];
+    if (c === '"') return [new TextDecoder().decode(new Uint8Array(bytes)), i + 1];
+    if (c !== "\\") {
+      const cp = s.codePointAt(i)!;
+      bytes.push(...utf8.encode(String.fromCodePoint(cp)));
+      i += cp > 0xffff ? 2 : 1;
+      continue;
+    }
+    const e = s[i + 1];
+    if (e in simple) { bytes.push(simple[e]); i += 2; continue; }
+    const hex = { x: 2, u: 4, U: 8 }[e as "x" | "u" | "U"];
+    if (hex) {
+      const n = parseInt(s.slice(i + 2, i + 2 + hex), 16);
+      if (Number.isNaN(n)) throw new Error("qeval: bad escape");
+      if (e === "x") bytes.push(n); else bytes.push(...utf8.encode(String.fromCodePoint(n)));
+      i += 2 + hex;
+      continue;
+    }
+    if (/[0-7]/.test(e)) { bytes.push(parseInt(s.slice(i + 1, i + 4), 8)); i += 4; continue; }
+    throw new Error("qeval: bad escape");
+  }
+  throw new Error("qeval: unterminated string");
+}
+
+/** Parses vm/qeval output such as ("text" string), (12 int64) or (struct{...} pkg.T), one value per result. */
+export function parseQEval(s: string): Value[] {
+  let i = 0;
+  const skip = () => { while (i < s.length && " \t\r\n,".includes(s[i])) i++; };
+  const item = (): Value => {
+    if (s[i] !== "(") throw new Error("qeval: expected ( at " + i);
+    i++;
+    const v: Value = { type: "", lit: "" };
+    const rest = s.slice(i, i + 7);
+    if (s[i] === '"') {
+      [v.lit, i] = goString(s, i);
+    } else if (rest.startsWith("struct{") || rest.startsWith("slice[") || rest.startsWith("array[")) {
+      const open = s.slice(i).search(/[{[]/);
+      const close = s[i + open] === "{" ? "}" : "]";
+      i += open + 1;
+      v.fields = [];
+      for (;;) {
+        skip();
+        if (i >= s.length) throw new Error("qeval: unterminated composite");
+        if (s[i] === close) { i++; break; }
+        v.fields.push(item());
+      }
+    } else {
+      const end = s.indexOf(" ", i);
+      if (end < 0) throw new Error("qeval: missing type");
+      v.lit = s.slice(i, end);
+      v.nil = v.lit === "" || v.lit === "nil";
+      i = end;
+    }
+    if (s[i] !== " ") throw new Error("qeval: expected space at " + i);
+    const start = ++i;
+    for (let depth = 0; i < s.length; i++) {
+      const c = s[i];
+      if ("([{".includes(c)) depth++;
+      else if ("]}".includes(c)) depth--;
+      else if (c === ")") {
+        if (depth === 0) { v.type = s.slice(start, i++); return v; }
+        depth--;
+      }
+    }
+    throw new Error("qeval: unterminated value");
+  };
+  const out: Value[] = [];
+  for (skip(); i < s.length; skip()) out.push(item());
+  return out;
+}
+
+const num = (v: Value): number => (v.nil ? 0 : Number(v.lit));
+const big = (v: Value): bigint => (v.nil ? 0n : BigInt(v.lit));
+const bool = (v: Value): boolean => v.lit === "true";
+function at(vs: Value[] | undefined, i: number, what: string): Value {
+  const v = vs?.[i];
+  if (!v) throw new Error("qeval: " + what + " is missing value " + i);
+  return v;
+}
+
+/** Primitive values as JS values, anything else as its Value tree. Kept for callers of earlier versions. */
 export function parseResults(raw: string): unknown[] {
-  return raw.trim().split("\n").map((line) => {
-    const m = /^\((.*) ([\w./*\[\]]+)\)$/.exec(line);
-    if (!m) return line;
-    const [, v, t] = m;
-    if (v.startsWith('"')) { try { return JSON.parse(v); } catch { return v; } }
-    if (t === "bool") return v === "true";
-    if (t === "int64" || t === "uint64") return BigInt(v);
-    if (/^u?int/.test(t)) return Number(v);
-    return line;
+  return parseQEval(raw).map((v) => {
+    if (v.fields) return v;
+    if (v.type === "bool") return bool(v);
+    if (v.type === "int64" || v.type === "uint64") return big(v);
+    if (/^u?int/.test(v.type)) return num(v);
+    return v.lit;
   });
 }
 
@@ -42,14 +131,16 @@ export class SocialClient {
     return new SocialClient(await GnoJSONRPCProvider.create(remote), wallet, pkgPath);
   }
 
-  private async read(fn: string, args: Arg[]): Promise<unknown[]> {
-    return parseResults(await this.provider.evaluateExpression(this.pkgPath, fn + "(" + args.map(lit).join(",") + ")"));
+  private async read(fn: string, args: Arg[]): Promise<Value[]> {
+    return parseQEval(await this.provider.evaluateExpression(this.pkgPath, fn + "(" + args.map(lit).join(",") + ")"));
   }
 
-  private async write(fn: string, args: Arg[], opts: TxOptions) {
+  private async write(fn: string, args: Arg[], opts: PayOptions, gas: number) {
     if (!this.wallet) throw new Error(fn + " is a write: connect a wallet to sign it");
     const coins = (n?: number) => (n ? new Map([["ugnot", n]]) : undefined);
-    return this.wallet.callMethod(this.pkgPath, fn, args.map(String), TransactionEndpoint.BROADCAST_TX_COMMIT, coins(opts.funds), coins(opts.maxDeposit));
+    const wanted = BigInt(opts.gasWanted ?? gas);
+    const fee = { gas_wanted: wanted, gas_fee: (opts.gasFee ?? Math.max(1, Number(wanted / 1000n))) + "ugnot" };
+    return this.wallet.callMethod(this.pkgPath, fn, args.map(String), TransactionEndpoint.BROADCAST_TX_COMMIT, coins(opts.funds), coins(opts.maxDeposit), fee);
   }
 
   /** The realm's Render page as Markdown. */
@@ -62,7 +153,7 @@ export class SocialClient {
    * Access: the batch's maker, a regulator, or the admin
    */
   alert(batchID: string, text: string, opts: TxOptions = {}) {
-    return this.write("Alert", [batchID, text], opts);
+    return this.write("Alert", [batchID, text], opts, 50000000);
   }
 
   /**
@@ -70,7 +161,7 @@ export class SocialClient {
    * Access: anyone who paid on-chain in the zone recently
    */
   post(zone: string, text: string, opts: TxOptions = {}) {
-    return this.write("Post", [zone, text], opts);
+    return this.write("Post", [zone, text], opts, 50000000);
   }
 
   /**
@@ -78,7 +169,7 @@ export class SocialClient {
    * Access: anyone holding a cash-receipt code from the zone
    */
   reportCollector(zone: string, collectorAddr: string, receiptID: string, code: string, text: string, opts: TxOptions = {}) {
-    return this.write("ReportCollector", [zone, collectorAddr, receiptID, code, text], opts);
+    return this.write("ReportCollector", [zone, collectorAddr, receiptID, code, text], opts, 50000000);
   }
 
   /**
@@ -86,7 +177,7 @@ export class SocialClient {
    * Access: anyone holding the cash-receipt code
    */
   reviewAttested(receiptID: string, code: string, stars: number | bigint, text: string, opts: TxOptions = {}) {
-    return this.write("ReviewAttested", [receiptID, code, stars, text], opts);
+    return this.write("ReviewAttested", [receiptID, code, stars, text], opts, 50000000);
   }
 
   /**
@@ -94,7 +185,7 @@ export class SocialClient {
    * Access: anyone holding a sold pack's secret code
    */
   reviewPack(batchID: string, index: number | bigint, code: string, stars: number | bigint, text: string, opts: TxOptions = {}) {
-    return this.write("ReviewPack", [batchID, index, code, stars, text], opts);
+    return this.write("ReviewPack", [batchID, index, code, stars, text], opts, 50000000);
   }
 
   /**
@@ -102,7 +193,7 @@ export class SocialClient {
    * Access: the receipt's on-chain payer
    */
   reviewReceipt(receiptID: string, stars: number | bigint, text: string, opts: TxOptions = {}) {
-    return this.write("ReviewReceipt", [receiptID, stars, text], opts);
+    return this.write("ReviewReceipt", [receiptID, stars, text], opts, 50000000);
   }
 
   /**
@@ -110,7 +201,8 @@ export class SocialClient {
    * Access: anyone
    */
   async score(subject: string): Promise<number> {
-    return (await this.read("Score", [subject]))[0] as number;
+    const r = await this.read("Score", [subject]);
+    return num(at(r, 0, "Score"));
   }
 
   /**
@@ -118,6 +210,7 @@ export class SocialClient {
    * Access: anyone
    */
   async summary(subject: string): Promise<string> {
-    return (await this.read("Summary", [subject]))[0] as string;
+    const r = await this.read("Summary", [subject]);
+    return at(r, 0, "Summary").lit;
   }
 }

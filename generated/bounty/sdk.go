@@ -24,7 +24,8 @@ type Client struct {
 
 func New(c *gnoclient.Client) *Client { return &Client{Gno: c, PkgPath: defaultPkgPath} }
 
-func (c *Client) read(fn string, args ...any) (string, error) {
+// Read evaluates fn(args...) and returns the decoded values, at least want of them.
+func (c *Client) Read(want int, fn string, args ...any) ([]Value, error) {
 	lits := make([]string, len(args))
 	for i, a := range args {
 		if s, ok := a.(string); ok {
@@ -34,13 +35,32 @@ func (c *Client) read(fn string, args ...any) (string, error) {
 		}
 	}
 	out, _, err := c.Gno.QEval(c.PkgPath, fn+"("+strings.Join(lits, ",")+")")
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	vals, err := ParseQEval(out)
+	if err == nil && len(vals) < want {
+		err = fmt.Errorf("%s returned %d values, want %d", fn, len(vals), want)
+	}
+	return vals, err
+}
+
+// GasFor returns the gas abigen read from the function's @gas tag, or the default.
+func GasFor(fn string) (wanted, fee int64) {
+	if g, ok := gas[fn]; ok {
+		return g, max(1, g/1000)
+	}
+	return 50000000, 50000
 }
 
 func (c *Client) write(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, fn string, args ...any) (*ctypes.ResultBroadcastTxCommit, error) {
 	strs := make([]string, len(args))
 	for i, a := range args {
 		strs[i] = fmt.Sprint(a)
+	}
+	if cfg.GasWanted == 0 {
+		w, f := GasFor(fn)
+		cfg.GasWanted, cfg.GasFee = w, fmt.Sprintf("%dugnot", f)
 	}
 	return c.Gno.Call(cfg, vm.NewMsgCall(caller, send, c.PkgPath, fn, strs))
 }
@@ -51,52 +71,82 @@ func (c *Client) RenderPage(path string) (string, error) {
 	return out, err
 }
 
+// gas holds @gas tags from the source.
+var gas = map[string]int64{}
+
 // ApproveClaim: ApproveClaim pays a pending claim. Makers cannot approve: only a regulator can.
 // Access: regulator
 func (c *Client) ApproveClaim(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, claimID string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("ApproveClaim is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "ApproveClaim", claimID)
 }
 
 // ClaimStatus: ClaimStatus returns pending, paid, rejected or UNKNOWN.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) ClaimStatus(id string) (string, error) {
-	return c.read("ClaimStatus", id)
+func (c *Client) ClaimStatus(id string) (r0 string, err error) {
+	vals, err := c.Read(1, "ClaimStatus", id)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // CommitClaim: CommitClaim records hex(sha256("legit/commit|" + code + "|" + caller + "|" + nonce)).
 // Access: anyone
 func (c *Client) CommitClaim(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, commitHex string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("CommitClaim is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "CommitClaim", commitHex)
 }
 
 // Fund: Fund adds the attached coins to the caller's pool and sets the reward per pack and the cap per batch.
-// Access: maker; payable
+// Access: maker; payable. Payable: attach coins in send
 func (c *Client) Fund(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, rewardUgnot int64, batchCapUgnot int64) (*ctypes.ResultBroadcastTxCommit, error) {
 	return c.write(cfg, caller, send, "Fund", rewardUgnot, batchCapUgnot)
 }
 
 // Pool: Pool returns "balance=N|reserved=N|reward=N|batchCap=N".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) Pool(maker string) (string, error) {
-	return c.read("Pool", maker)
+func (c *Client) Pool(maker string) (r0 string, err error) {
+	vals, err := c.Read(1, "Pool", maker)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // RejectClaim: RejectClaim releases the reserved reward. The pack stays closed, because its code is public by now. If no regulator acts within 30 days, the maker may reject.
 // Access: regulator, or the maker after 30 days
 func (c *Client) RejectClaim(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, claimID string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("RejectClaim is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "RejectClaim", claimID)
 }
 
 // RevealClaim: RevealClaim opens a commitment at least one block later and reserves the reward. Registered makers, providers, outlets, collectors and offices can never claim.
 // Access: whoever committed
 func (c *Client) RevealClaim(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, batchID string, index int, code string, nonce string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("RevealClaim is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "RevealClaim", batchID, index, code, nonce)
 }
 
 // Withdraw: Withdraw returns unreserved funds once 7 days have passed since the last funding.
 // Access: the pool's maker
 func (c *Client) Withdraw(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, amountUgnot int64) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Withdraw is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Withdraw", amountUgnot)
 }

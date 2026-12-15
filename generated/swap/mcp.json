@@ -25,10 +25,6 @@
             "description": "Gno string",
             "type": "string"
           },
-          "send": {
-            "description": "coins to attach, e.g. 1000ugnot; only for payable functions",
-            "type": "string"
-          },
           "token": {
             "description": "Gno string",
             "type": "string"
@@ -50,6 +46,7 @@
       },
       "_gno": {
         "func": "PayInvoice",
+        "gas": 50000000,
         "params": [
           {
             "Name": "invoiceID",
@@ -72,8 +69,10 @@
             "Type": "int64"
           }
         ],
+        "payable": false,
         "write": true
       }
     }
-  ]
+  ],
+  "types": {}
 }

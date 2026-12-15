@@ -24,7 +24,8 @@ type Client struct {
 
 func New(c *gnoclient.Client) *Client { return &Client{Gno: c, PkgPath: defaultPkgPath} }
 
-func (c *Client) read(fn string, args ...any) (string, error) {
+// Read evaluates fn(args...) and returns the decoded values, at least want of them.
+func (c *Client) Read(want int, fn string, args ...any) ([]Value, error) {
 	lits := make([]string, len(args))
 	for i, a := range args {
 		if s, ok := a.(string); ok {
@@ -34,13 +35,32 @@ func (c *Client) read(fn string, args ...any) (string, error) {
 		}
 	}
 	out, _, err := c.Gno.QEval(c.PkgPath, fn+"("+strings.Join(lits, ",")+")")
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	vals, err := ParseQEval(out)
+	if err == nil && len(vals) < want {
+		err = fmt.Errorf("%s returned %d values, want %d", fn, len(vals), want)
+	}
+	return vals, err
+}
+
+// GasFor returns the gas abigen read from the function's @gas tag, or the default.
+func GasFor(fn string) (wanted, fee int64) {
+	if g, ok := gas[fn]; ok {
+		return g, max(1, g/1000)
+	}
+	return 50000000, 50000
 }
 
 func (c *Client) write(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, fn string, args ...any) (*ctypes.ResultBroadcastTxCommit, error) {
 	strs := make([]string, len(args))
 	for i, a := range args {
 		strs[i] = fmt.Sprint(a)
+	}
+	if cfg.GasWanted == 0 {
+		w, f := GasFor(fn)
+		cfg.GasWanted, cfg.GasFee = w, fmt.Sprintf("%dugnot", f)
 	}
 	return c.Gno.Call(cfg, vm.NewMsgCall(caller, send, c.PkgPath, fn, strs))
 }
@@ -51,212 +71,617 @@ func (c *Client) RenderPage(path string) (string, error) {
 	return out, err
 }
 
+// gas holds @gas tags from the source.
+var gas = map[string]int64{}
+
+// Batch as declared in the realm. Addresses are bech32 strings.
+type Batch struct {
+	ID           string
+	Category     string
+	Product      string
+	Maker        string
+	Provider     string
+	Expiry       int
+	Root         string
+	Count        int
+	Recalled     bool
+	RecallReason string
+	Height       int64
+}
+
+func decodeBatch(v Value) (out Batch, err error) {
+	if len(v.Fields) < 11 {
+		return out, fmt.Errorf("Batch: got %d fields, want 11", len(v.Fields))
+	}
+	if out.ID, err = decString(v.Fields[0]); err != nil {
+		return
+	}
+	if out.Category, err = decString(v.Fields[1]); err != nil {
+		return
+	}
+	if out.Product, err = decString(v.Fields[2]); err != nil {
+		return
+	}
+	if out.Maker, err = decString(v.Fields[3]); err != nil {
+		return
+	}
+	if out.Provider, err = decString(v.Fields[4]); err != nil {
+		return
+	}
+	if out.Expiry, err = decInt(v.Fields[5]); err != nil {
+		return
+	}
+	if out.Root, err = decString(v.Fields[6]); err != nil {
+		return
+	}
+	if out.Count, err = decInt(v.Fields[7]); err != nil {
+		return
+	}
+	if out.Recalled, err = decBool(v.Fields[8]); err != nil {
+		return
+	}
+	if out.RecallReason, err = decString(v.Fields[9]); err != nil {
+		return
+	}
+	if out.Height, err = decInt64(v.Fields[10]); err != nil {
+		return
+	}
+	return
+}
+
+// Invoice as declared in the realm. Addresses are bech32 strings.
+type Invoice struct {
+	ID          string
+	Issuer      string
+	Amount      int64
+	Label       string
+	PurposeHash string
+	Kind        string
+	Ref         string
+	Zone        string
+	Created     int64
+	Expires     int64
+	Status      string
+	ReceiptID   string
+	Payer       string
+}
+
+func decodeInvoice(v Value) (out Invoice, err error) {
+	if len(v.Fields) < 13 {
+		return out, fmt.Errorf("Invoice: got %d fields, want 13", len(v.Fields))
+	}
+	if out.ID, err = decString(v.Fields[0]); err != nil {
+		return
+	}
+	if out.Issuer, err = decString(v.Fields[1]); err != nil {
+		return
+	}
+	if out.Amount, err = decInt64(v.Fields[2]); err != nil {
+		return
+	}
+	if out.Label, err = decString(v.Fields[3]); err != nil {
+		return
+	}
+	if out.PurposeHash, err = decString(v.Fields[4]); err != nil {
+		return
+	}
+	if out.Kind, err = decString(v.Fields[5]); err != nil {
+		return
+	}
+	if out.Ref, err = decString(v.Fields[6]); err != nil {
+		return
+	}
+	if out.Zone, err = decString(v.Fields[7]); err != nil {
+		return
+	}
+	if out.Created, err = decInt64(v.Fields[8]); err != nil {
+		return
+	}
+	if out.Expires, err = decInt64(v.Fields[9]); err != nil {
+		return
+	}
+	if out.Status, err = decString(v.Fields[10]); err != nil {
+		return
+	}
+	if out.ReceiptID, err = decString(v.Fields[11]); err != nil {
+		return
+	}
+	if out.Payer, err = decString(v.Fields[12]); err != nil {
+		return
+	}
+	return
+}
+
+// Levy as declared in the realm. Addresses are bech32 strings.
+type Levy struct {
+	Zone   string
+	ID     string
+	Name   string
+	Amount int64
+	Label  string
+	Period string
+	Office string
+}
+
+func decodeLevy(v Value) (out Levy, err error) {
+	if len(v.Fields) < 7 {
+		return out, fmt.Errorf("Levy: got %d fields, want 7", len(v.Fields))
+	}
+	if out.Zone, err = decString(v.Fields[0]); err != nil {
+		return
+	}
+	if out.ID, err = decString(v.Fields[1]); err != nil {
+		return
+	}
+	if out.Name, err = decString(v.Fields[2]); err != nil {
+		return
+	}
+	if out.Amount, err = decInt64(v.Fields[3]); err != nil {
+		return
+	}
+	if out.Label, err = decString(v.Fields[4]); err != nil {
+		return
+	}
+	if out.Period, err = decString(v.Fields[5]); err != nil {
+		return
+	}
+	if out.Office, err = decString(v.Fields[6]); err != nil {
+		return
+	}
+	return
+}
+
+// Receipt as declared in the realm. Addresses are bech32 strings.
+type Receipt struct {
+	ID          string
+	Kind        string
+	Settlement  string
+	Issuer      string
+	PayerAddr   string
+	PayerRef    string
+	Amount      int64
+	Denom       string
+	Label       string
+	PurposeHash string
+	Ref         string
+	Zone        string
+	Height      int64
+	Status      string
+	Links       string
+	CodeHash    string
+	Time        int64
+	Via         string
+}
+
+func decodeReceipt(v Value) (out Receipt, err error) {
+	if len(v.Fields) < 18 {
+		return out, fmt.Errorf("Receipt: got %d fields, want 18", len(v.Fields))
+	}
+	if out.ID, err = decString(v.Fields[0]); err != nil {
+		return
+	}
+	if out.Kind, err = decString(v.Fields[1]); err != nil {
+		return
+	}
+	if out.Settlement, err = decString(v.Fields[2]); err != nil {
+		return
+	}
+	if out.Issuer, err = decString(v.Fields[3]); err != nil {
+		return
+	}
+	if out.PayerAddr, err = decString(v.Fields[4]); err != nil {
+		return
+	}
+	if out.PayerRef, err = decString(v.Fields[5]); err != nil {
+		return
+	}
+	if out.Amount, err = decInt64(v.Fields[6]); err != nil {
+		return
+	}
+	if out.Denom, err = decString(v.Fields[7]); err != nil {
+		return
+	}
+	if out.Label, err = decString(v.Fields[8]); err != nil {
+		return
+	}
+	if out.PurposeHash, err = decString(v.Fields[9]); err != nil {
+		return
+	}
+	if out.Ref, err = decString(v.Fields[10]); err != nil {
+		return
+	}
+	if out.Zone, err = decString(v.Fields[11]); err != nil {
+		return
+	}
+	if out.Height, err = decInt64(v.Fields[12]); err != nil {
+		return
+	}
+	if out.Status, err = decString(v.Fields[13]); err != nil {
+		return
+	}
+	if out.Links, err = decString(v.Fields[14]); err != nil {
+		return
+	}
+	if out.CodeHash, err = decString(v.Fields[15]); err != nil {
+		return
+	}
+	if out.Time, err = decInt64(v.Fields[16]); err != nil {
+		return
+	}
+	if out.Via, err = decString(v.Fields[17]); err != nil {
+		return
+	}
+	return
+}
+
 // AcceptLine: AcceptLine is the borrower agreeing to the line's current limit and term.
 // Access: the line's borrower
 func (c *Client) AcceptLine(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, lineID string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("AcceptLine is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "AcceptLine", lineID)
 }
 
 // Advance: Advance records goods supplied on credit. No coins move. Returns the receipt id.
 // Access: the line's lender
 func (c *Client) Advance(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, lineID string, amountUgnot int64, purposeHash string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Advance is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Advance", lineID, amountUgnot, purposeHash)
 }
 
 // Alerts: Alerts lists automatic alerts newest first as "kind|batch|detail|height" lines, 20 per page.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) Alerts(page int) (string, error) {
-	return c.read("Alerts", page)
+func (c *Client) Alerts(page int) (r0 string, err error) {
+	vals, err := c.Read(1, "Alerts", page)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // ApproveLevy: ApproveLevy registers a levy. Only an active office issuer for that zone.
 // Access: the zone's office
 func (c *Client) ApproveLevy(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, zone string, levyID string, name string, amountUgnot int64, label string, period string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("ApproveLevy is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "ApproveLevy", zone, levyID, name, amountUgnot, label, period)
 }
 
 // ApprovePayee: ApprovePayee is called by the subject's issuer (for an issuer subject: the registry admin).
 // Access: the subject's issuer; admin when the subject is an issuer
 func (c *Client) ApprovePayee(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, subject string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("ApprovePayee is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "ApprovePayee", subject)
 }
 
 // BatchInfo: BatchInfo returns a batch copy.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) BatchInfo(batchID string) (string, error) {
-	return c.read("BatchInfo", batchID)
+func (c *Client) BatchInfo(batchID string) (r0 Batch, r1 bool, err error) {
+	vals, err := c.Read(2, "BatchInfo", batchID)
+	if err != nil {
+		return
+	}
+	if r0, err = decodeBatch(vals[0]); err != nil {
+		return
+	}
+	if r1, err = decBool(vals[1]); err != nil {
+		return
+	}
+	return
 }
 
 // BindPayee: BindPayee sets the first payee for the caller. Later changes use Propose/Approve/Finalize.
 // Access: active issuer, outlet or collector
 func (c *Client) BindPayee(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, payeeAddr string, bankCommitHex string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("BindPayee is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "BindPayee", payeeAddr, bankCommitHex)
 }
 
 // Cancel: Cancel an open invoice. Issuer only.
 // Access: the invoice's issuer
 func (c *Client) Cancel(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, invoiceID string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Cancel is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Cancel", invoiceID)
 }
 
 // CheckHash: CheckHash returns the verification status as an exact string, checked in priority order. providerOnLabel is the provider name printed on the label; empty skips that check.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) CheckHash(batchID string, index int, hHex string, proofHex string, providerOnLabel string) (string, error) {
-	return c.read("CheckHash", batchID, index, hHex, proofHex, providerOnLabel)
+func (c *Client) CheckHash(batchID string, index int, hHex string, proofHex string, providerOnLabel string) (r0 string, err error) {
+	vals, err := c.Read(1, "CheckHash", batchID, index, hHex, proofHex, providerOnLabel)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // CloneCount: CloneCount returns how many conflicting sales were recorded for a pack.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) CloneCount(batchID string, index int) (string, error) {
-	return c.read("CloneCount", batchID, index)
+func (c *Client) CloneCount(batchID string, index int) (r0 int, err error) {
+	vals, err := c.Read(1, "CloneCount", batchID, index)
+	if err != nil {
+		return
+	}
+	if r0, err = decInt(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // CloneLog: CloneLog lists conflicting-sale evidence as "outlet|height" lines (max 20).
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) CloneLog(batchID string, index int) (string, error) {
-	return c.read("CloneLog", batchID, index)
+func (c *Client) CloneLog(batchID string, index int) (r0 string, err error) {
+	vals, err := c.Read(1, "CloneLog", batchID, index)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // CloseLine: CloseLine stops new advances. Any balance can still be repaid.
 // Access: the line's lender
 func (c *Client) CloseLine(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, lineID string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("CloseLine is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "CloseLine", lineID)
 }
 
 // Correct: Correct creates a correction receipt linked to the original with a new purpose hash. The original is marked corrected and otherwise unchanged. Issuer only.
 // Access: the receipt's issuer
 func (c *Client) Correct(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, receiptID string, newPurposeHash string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Correct is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Correct", receiptID, newPurposeHash)
 }
 
 // CorrectBatch: CorrectBatch lets the maker fix expiry or provider. Every correction is logged.
 // Access: the batch's maker
 func (c *Client) CorrectBatch(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, batchID string, field string, value string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("CorrectBatch is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "CorrectBatch", batchID, field, value)
 }
 
 // Corrections: Corrections lists the correction log of a batch (max 20 lines).
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) Corrections(batchID string) (string, error) {
-	return c.read("Corrections", batchID)
+func (c *Client) Corrections(batchID string) (r0 string, err error) {
+	vals, err := c.Read(1, "Corrections", batchID)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // CreateInvoice: CreateInvoice: active outlet/collector/issuer with an active payee. Returns the invoice id.
 // Access: active issuer, outlet or collector with a bound payee
 func (c *Client) CreateInvoice(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, amountUgnot int64, label string, purposeHashHex string, ttlBlocks int64, kind string, refHashed string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("CreateInvoice is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "CreateInvoice", amountUgnot, label, purposeHashHex, ttlBlocks, kind, refHashed)
 }
 
 // Dispute: Dispute is raised by the on-chain payer. It sets the status to disputed and stores a linked dispute record; the receipt's other fields are never changed.
 // Access: the receipt's payer
 func (c *Client) Dispute(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, receiptID string, reasonHash string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Dispute is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Dispute", receiptID, reasonHash)
 }
 
 // DisputeOf: DisputeOf returns "payer|reasonHash|height" for a disputed receipt, or "".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) DisputeOf(receiptID string) (string, error) {
-	return c.read("DisputeOf", receiptID)
+func (c *Client) DisputeOf(receiptID string) (r0 string, err error) {
+	vals, err := c.Read(1, "DisputeOf", receiptID)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // Eligibility: Eligibility summarises a dealer for lenders: overdue advances and the ugnot still owed on them, clones, disputes, refund ratio and self-dealing. Reviews live in the social realm, so this score treats them as neutral. It informs a decision; it never approves credit.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) Eligibility(borrower string) (string, error) {
-	return c.read("Eligibility", borrower)
+func (c *Client) Eligibility(borrower string) (r0 string, err error) {
+	vals, err := c.Read(1, "Eligibility", borrower)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // FinalizePayee: FinalizePayee activates the pending payee. Subject only, after approval and the cooling period.
 // Access: the subject
 func (c *Client) FinalizePayee(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("FinalizePayee is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "FinalizePayee")
 }
 
 // GetInvoice: GetInvoice returns a copy of an invoice; false for unknown ids.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) GetInvoice(id string) (string, error) {
-	return c.read("GetInvoice", id)
+func (c *Client) GetInvoice(id string) (r0 Invoice, r1 bool, err error) {
+	vals, err := c.Read(2, "GetInvoice", id)
+	if err != nil {
+		return
+	}
+	if r0, err = decodeInvoice(vals[0]); err != nil {
+		return
+	}
+	if r1, err = decBool(vals[1]); err != nil {
+		return
+	}
+	return
 }
 
 // GetReceipt: Receipt returns a copy of the receipt. Found is false for unknown ids.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) GetReceipt(id string) (string, error) {
-	return c.read("GetReceipt", id)
+func (c *Client) GetReceipt(id string) (r0 Receipt, r1 bool, err error) {
+	vals, err := c.Read(2, "GetReceipt", id)
+	if err != nil {
+		return
+	}
+	if r0, err = decodeReceipt(vals[0]); err != nil {
+		return
+	}
+	if r1, err = decBool(vals[1]); err != nil {
+		return
+	}
+	return
 }
 
 // InvoicePayer: InvoicePayer returns the payer of a paid invoice, or "".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) InvoicePayer(id string) (string, error) {
-	return c.read("InvoicePayer", id)
+func (c *Client) InvoicePayer(id string) (r0 string, err error) {
+	vals, err := c.Read(1, "InvoicePayer", id)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // IsApproved: IsApproved reports whether a levy with that name is approved in the zone.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) IsApproved(zone string, name string) (string, error) {
-	return c.read("IsApproved", zone, name)
+func (c *Client) IsApproved(zone string, name string) (r0 bool, err error) {
+	vals, err := c.Read(1, "IsApproved", zone, name)
+	if err != nil {
+		return
+	}
+	if r0, err = decBool(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // IssuerTotals: IssuerTotals returns "count=N|onchain=N|attested=N|ugnot=N" (ugnot = gross on-chain payments received; refunds and corrections are not netted off).
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) IssuerTotals(addr string) (string, error) {
-	return c.read("IssuerTotals", addr)
+func (c *Client) IssuerTotals(addr string) (r0 string, err error) {
+	vals, err := c.Read(1, "IssuerTotals", addr)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // LastReceipt: LastReceipt returns the payer's latest on-chain receipt id in a zone if it is still valid or disputed, and its block time. Used to gate community boards.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) LastReceipt(payer string, zone string) (string, error) {
-	return c.read("LastReceipt", payer, zone)
+func (c *Client) LastReceipt(payer string, zone string) (r0 string, r1 int64, err error) {
+	vals, err := c.Read(2, "LastReceipt", payer, zone)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	if r1, err = decInt64(vals[1]); err != nil {
+		return
+	}
+	return
 }
 
 // LevyInfo: LevyInfo returns a copy of a levy.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) LevyInfo(zone string, levyID string) (string, error) {
-	return c.read("LevyInfo", zone, levyID)
+func (c *Client) LevyInfo(zone string, levyID string) (r0 Levy, r1 bool, err error) {
+	vals, err := c.Read(2, "LevyInfo", zone, levyID)
+	if err != nil {
+		return
+	}
+	if r0, err = decodeLevy(vals[0]); err != nil {
+		return
+	}
+	if r1, err = decBool(vals[1]); err != nil {
+		return
+	}
+	return
 }
 
 // Line: Line returns "lender|borrower|limit|outstanding|termSeconds|status", or "".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) Line(id string) (string, error) {
-	return c.read("Line", id)
+func (c *Client) Line(id string) (r0 string, err error) {
+	vals, err := c.Read(1, "Line", id)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // OpenLine: OpenLine offers a credit line. It is unusable until the borrower accepts it, so a lender cannot record debts against a dealer who never agreed.
 // Access: supplier or maker
 func (c *Client) OpenLine(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, borrowerOutlet string, limitUgnot int64, termSeconds int64) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("OpenLine is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "OpenLine", borrowerOutlet, limitUgnot, termSeconds)
 }
 
 // OutletStats: OutletStats returns "sold=N|clones=N".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) OutletStats(addr string) (string, error) {
-	return c.read("OutletStats", addr)
+func (c *Client) OutletStats(addr string) (r0 string, err error) {
+	vals, err := c.Read(1, "OutletStats", addr)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // Paid: Paid returns the receipt id for a levy period payment, or "".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) Paid(zone string, levyID string, payerRef string, periodKey string) (string, error) {
-	return c.read("Paid", zone, levyID, payerRef, periodKey)
+func (c *Client) Paid(zone string, levyID string, payerRef string, periodKey string) (r0 string, err error) {
+	vals, err := c.Read(1, "Paid", zone, levyID, payerRef, periodKey)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // Pay: Pay settles an invoice on-chain: exact amount, open, unexpired. Funds are forwarded to the issuer's active payee in the same transaction.
-// Access: anyone; payable
+// Access: anyone; payable. Payable: attach coins in send
 func (c *Client) Pay(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, invoiceID string) (*ctypes.ResultBroadcastTxCommit, error) {
 	return c.write(cfg, caller, send, "Pay", invoiceID)
 }
@@ -264,63 +689,99 @@ func (c *Client) Pay(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Co
 // PayFor: PayFor settles an invoice in wrapped GNOT (1:1 with GNOT) for payer. Only realms allowlisted for PayFor may call it, after approving this realm for the amount. Core pulls the tokens straight to the payee itself, so a receipt cannot exist without the transfer.
 // Access: integrator allowlisted for PayFor
 func (c *Client) PayFor(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, invoiceID string, payerAddr string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("PayFor is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "PayFor", invoiceID, payerAddr)
 }
 
 // PayLevy: PayLevy pays a levy on-chain. The funds are forwarded to the collector's active payee in the same transaction. The double-payment check runs before any transfer.
-// Access: anyone; payable
+// Access: anyone; payable. Payable: attach coins in send
 func (c *Client) PayLevy(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, zone string, levyID string, payerRef string, periodKey string, collectorAddr string) (*ctypes.ResultBroadcastTxCommit, error) {
 	return c.write(cfg, caller, send, "PayLevy", zone, levyID, payerRef, periodKey, collectorAddr)
 }
 
 // PayeeOf: PayeeOf returns the active payee of an active subject, else "". Pending payees are never used.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) PayeeOf(subject string) (string, error) {
-	return c.read("PayeeOf", subject)
+func (c *Client) PayeeOf(subject string) (r0 string, err error) {
+	vals, err := c.Read(1, "PayeeOf", subject)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // ProposePayee: ProposePayee starts a payee change with a 24-hour cooling period.
 // Access: the subject
 func (c *Client) ProposePayee(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, newPayee string, bankCommitHex string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("ProposePayee is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "ProposePayee", newPayee, bankCommitHex)
 }
 
 // Recall: Recall marks a batch recalled. Batch maker or any active regulator.
 // Access: the batch's maker, or a regulator
 func (c *Client) Recall(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, batchID string, reasonCode string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Recall is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Recall", batchID, reasonCode)
 }
 
 // ReceiptCount: ReceiptCount returns how many receipts exist.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) ReceiptCount() (string, error) {
-	return c.read("ReceiptCount")
+func (c *Client) ReceiptCount() (r0 int, err error) {
+	vals, err := c.Read(1, "ReceiptCount")
+	if err != nil {
+		return
+	}
+	if r0, err = decInt(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // ReceiptStatus: ReceiptStatus returns the status string or "UNKNOWN".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) ReceiptStatus(id string) (string, error) {
-	return c.read("ReceiptStatus", id)
+func (c *Client) ReceiptStatus(id string) (r0 string, err error) {
+	vals, err := c.Read(1, "ReceiptStatus", id)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // ReceiptsByIssuer: ReceiptsByIssuer lists receipt ids newest first, 20 per page (page from 0, max 50).
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) ReceiptsByIssuer(addr string, page int) (string, error) {
-	return c.read("ReceiptsByIssuer", addr, page)
+func (c *Client) ReceiptsByIssuer(addr string, page int) (r0 string, err error) {
+	vals, err := c.Read(1, "ReceiptsByIssuer", addr, page)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // RecordCash: RecordCash records a cash payment as an attested receipt. Authorised collectors only.
 // Access: active collector of the zone
 func (c *Client) RecordCash(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, zone string, levyID string, payerRef string, periodKey string, codeHashHex string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("RecordCash is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "RecordCash", zone, levyID, payerRef, periodKey, codeHashHex)
 }
 
 // Refund: Refund returns exactly the original on-chain amount to the payer. Issuer only, payable. Creates a refund receipt linked to the original. Receipts settled in wrapped GNOT are refunded in native GNOT, 1:1.
-// Access: the receipt's issuer; payable
+// Access: the receipt's issuer; payable. Payable: attach coins in send
 func (c *Client) Refund(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, receiptID string) (*ctypes.ResultBroadcastTxCommit, error) {
 	return c.write(cfg, caller, send, "Refund", receiptID)
 }
@@ -328,78 +789,164 @@ func (c *Client) Refund(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std
 // RegisterBatch: RegisterBatch records a batch's Merkle root. Makers only. The provider must be an active provider.
 // Access: maker
 func (c *Client) RegisterBatch(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, batchID string, category string, product string, providerAddr string, expiry int, rootHex string, count int) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("RegisterBatch is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "RegisterBatch", batchID, category, product, providerAddr, expiry, rootHex, count)
 }
 
 // Repay: Repay settles part or all of the balance, oldest advance first, and forwards the coins to the lender's payee. The receipt is "late" if any part pays an overdue advance.
-// Access: the line's borrower; payable
+// Access: the line's borrower; payable. Payable: attach coins in send
 func (c *Client) Repay(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, lineID string) (*ctypes.ResultBroadcastTxCommit, error) {
 	return c.write(cfg, caller, send, "Repay", lineID)
 }
 
 // RiskFlags: RiskFlags lists a dealer's risks, or "NONE".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) RiskFlags(borrower string) (string, error) {
-	return c.read("RiskFlags", borrower)
+func (c *Client) RiskFlags(borrower string) (r0 string, err error) {
+	vals, err := c.Read(1, "RiskFlags", borrower)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // SelfDealing: SelfDealing reports whether payer and issuer belong to the same registered party: the same address, or actors under the same issuer.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) SelfDealing(payer string, issuer string) (string, error) {
-	return c.read("SelfDealing", payer, issuer)
+func (c *Client) SelfDealing(payer string, issuer string) (r0 bool, err error) {
+	vals, err := c.Read(1, "SelfDealing", payer, issuer)
+	if err != nil {
+		return
+	}
+	if r0, err = decBool(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // Sell: Sell records the sale of a pack by an active outlet. The first sale sets the spent bit and creates a purchase receipt (returns "SOLD"). A duplicate is recorded as clone evidence and returns "CLONE" (deliberately not a panic).
 // Access: active outlet
 func (c *Client) Sell(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, batchID string, index int, hHex string, proofHex string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Sell is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Sell", batchID, index, hHex, proofHex)
 }
 
 // SetLimit: SetLimit changes the limit. Raising it needs the borrower to accept again.
 // Access: the line's lender
 func (c *Client) SetLimit(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, lineID string, limitUgnot int64) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("SetLimit is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "SetLimit", lineID, limitUgnot)
 }
 
 // SoldBy: SoldBy returns the outlet that sold a pack, or "".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) SoldBy(batchID string, index int) (string, error) {
-	return c.read("SoldBy", batchID, index)
+func (c *Client) SoldBy(batchID string, index int) (r0 string, err error) {
+	vals, err := c.Read(1, "SoldBy", batchID, index)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // SoldCodeHash: SoldCodeHash returns the code hash of a sold pack, or "".
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) SoldCodeHash(batchID string, index int) (string, error) {
-	return c.read("SoldCodeHash", batchID, index)
+func (c *Client) SoldCodeHash(batchID string, index int) (r0 string, err error) {
+	vals, err := c.Read(1, "SoldCodeHash", batchID, index)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // Stats: Stats returns the raw history behind the score.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) Stats(addr string) (string, error) {
-	return c.read("Stats", addr)
+type StatsResult struct {
+	Sold        int
+	Clones      int
+	Paid        int
+	Refunds     int
+	OnTime      int
+	Late        int
+	Disputes    int
+	SelfDealing int
+}
+
+func (c *Client) Stats(addr string) (out StatsResult, err error) {
+	vals, err := c.Read(8, "Stats", addr)
+	if err != nil {
+		return
+	}
+	if out.Sold, err = decInt(vals[0]); err != nil {
+		return
+	}
+	if out.Clones, err = decInt(vals[1]); err != nil {
+		return
+	}
+	if out.Paid, err = decInt(vals[2]); err != nil {
+		return
+	}
+	if out.Refunds, err = decInt(vals[3]); err != nil {
+		return
+	}
+	if out.OnTime, err = decInt(vals[4]); err != nil {
+		return
+	}
+	if out.Late, err = decInt(vals[5]); err != nil {
+		return
+	}
+	if out.Disputes, err = decInt(vals[6]); err != nil {
+		return
+	}
+	if out.SelfDealing, err = decInt(vals[7]); err != nil {
+		return
+	}
+	return
 }
 
 // Today: Today returns the block date as YYYYMMDD.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) Today() (string, error) {
-	return c.read("Today")
+func (c *Client) Today() (r0 int, err error) {
+	vals, err := c.Read(1, "Today")
+	if err != nil {
+		return
+	}
+	if r0, err = decInt(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // Unrecall: Unrecall lifts a recall. The recall stays in the alert log.
 // Access: the batch's maker, or a regulator
 func (c *Client) Unrecall(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, batchID string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Unrecall is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Unrecall", batchID)
 }
 
 // VerifyPayee: VerifyPayee compares a bank commitment to the subject's active one. Returns MATCH, NO_MATCH, CHANGED_PENDING, REVOKED or UNKNOWN.
 // Access: anyone
-// Returns the raw vm/qeval text.
-func (c *Client) VerifyPayee(subject string, bankCommitHex string) (string, error) {
-	return c.read("VerifyPayee", subject, bankCommitHex)
+func (c *Client) VerifyPayee(subject string, bankCommitHex string) (r0 string, err error) {
+	vals, err := c.Read(1, "VerifyPayee", subject, bankCommitHex)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }

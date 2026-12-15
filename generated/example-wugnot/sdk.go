@@ -24,7 +24,8 @@ type Client struct {
 
 func New(c *gnoclient.Client) *Client { return &Client{Gno: c, PkgPath: defaultPkgPath} }
 
-func (c *Client) read(fn string, args ...any) (string, error) {
+// Read evaluates fn(args...) and returns the decoded values, at least want of them.
+func (c *Client) Read(want int, fn string, args ...any) ([]Value, error) {
 	lits := make([]string, len(args))
 	for i, a := range args {
 		if s, ok := a.(string); ok {
@@ -34,13 +35,32 @@ func (c *Client) read(fn string, args ...any) (string, error) {
 		}
 	}
 	out, _, err := c.Gno.QEval(c.PkgPath, fn+"("+strings.Join(lits, ",")+")")
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	vals, err := ParseQEval(out)
+	if err == nil && len(vals) < want {
+		err = fmt.Errorf("%s returned %d values, want %d", fn, len(vals), want)
+	}
+	return vals, err
+}
+
+// GasFor returns the gas abigen read from the function's @gas tag, or the default.
+func GasFor(fn string) (wanted, fee int64) {
+	if g, ok := gas[fn]; ok {
+		return g, max(1, g/1000)
+	}
+	return 50000000, 50000
 }
 
 func (c *Client) write(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, fn string, args ...any) (*ctypes.ResultBroadcastTxCommit, error) {
 	strs := make([]string, len(args))
 	for i, a := range args {
 		strs[i] = fmt.Sprint(a)
+	}
+	if cfg.GasWanted == 0 {
+		w, f := GasFor(fn)
+		cfg.GasWanted, cfg.GasFee = w, fmt.Sprintf("%dugnot", f)
 	}
 	return c.Gno.Call(cfg, vm.NewMsgCall(caller, send, c.PkgPath, fn, strs))
 }
@@ -51,53 +71,89 @@ func (c *Client) RenderPage(path string) (string, error) {
 	return out, err
 }
 
+// gas holds @gas tags from the source.
+var gas = map[string]int64{}
+
 // Allowance: (no description in source)
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) Allowance(owner string, spender string) (string, error) {
-	return c.read("Allowance", owner, spender)
+func (c *Client) Allowance(owner string, spender string) (r0 int64, err error) {
+	vals, err := c.Read(1, "Allowance", owner, spender)
+	if err != nil {
+		return
+	}
+	if r0, err = decInt64(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // Approve: (no description in source)
 // Access: undocumented: read the source before relying on it
 func (c *Client) Approve(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, spender string, amount int64) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Approve is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Approve", spender, amount)
 }
 
 // BalanceOf: (no description in source)
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) BalanceOf(owner string) (string, error) {
-	return c.read("BalanceOf", owner)
+func (c *Client) BalanceOf(owner string) (r0 int64, err error) {
+	vals, err := c.Read(1, "BalanceOf", owner)
+	if err != nil {
+		return
+	}
+	if r0, err = decInt64(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // Deposit: (no description in source)
 // Access: undocumented: read the source before relying on it
 func (c *Client) Deposit(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Deposit is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Deposit")
 }
 
 // TotalSupply: (no description in source)
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) TotalSupply() (string, error) {
-	return c.read("TotalSupply")
+func (c *Client) TotalSupply() (r0 int64, err error) {
+	vals, err := c.Read(1, "TotalSupply")
+	if err != nil {
+		return
+	}
+	if r0, err = decInt64(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // Transfer: (no description in source)
 // Access: undocumented: read the source before relying on it
 func (c *Client) Transfer(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, to string, amount int64) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Transfer is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Transfer", to, amount)
 }
 
 // TransferFrom: (no description in source)
 // Access: undocumented: read the source before relying on it
 func (c *Client) TransferFrom(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, from string, to string, amount int64) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("TransferFrom is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "TransferFrom", from, to, amount)
 }
 
 // Withdraw: (no description in source)
 // Access: undocumented: read the source before relying on it
 func (c *Client) Withdraw(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, amount int64) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("Withdraw is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "Withdraw", amount)
 }

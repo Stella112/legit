@@ -5,25 +5,252 @@ import { TransactionEndpoint } from "@gnolang/tm2-js-client";
 export const PKG_PATH = "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2";
 export const DEFAULT_REMOTE = "https://rpc.onyx.testnets.gno.land:443";
 
-/** Options for writes. funds and maxDeposit are ugnot amounts. */
-export interface TxOptions { funds?: number; maxDeposit?: number }
+/** Options for writes. gasWanted and gasFee default to the values abigen read from @gas. */
+export interface TxOptions { maxDeposit?: number; gasWanted?: number | bigint; gasFee?: number }
+/** Options for payable writes: funds is the ugnot amount sent with the call. */
+export interface PayOptions extends TxOptions { funds?: number }
+
+/** One decoded vm/qeval value. Struct fields and slice elements are in fields, in order. */
+export interface Value { type: string; lit: string; fields?: Value[]; nil?: boolean }
 
 type Arg = string | number | bigint | boolean;
 
 const lit = (v: Arg): string => (typeof v === "string" ? JSON.stringify(v) : String(v));
 
-/** Parses vm/qeval output such as ("text" string) or (12 int64), one result per line. */
+const utf8 = new TextEncoder();
+
+/** Reads a Go-quoted string starting at s[i]; returns the text and the index after the closing quote. */
+function goString(s: string, i: number): [string, number] {
+  const bytes: number[] = [];
+  const simple: Record<string, number> = { a: 7, b: 8, f: 12, n: 10, r: 13, t: 9, v: 11, "\\": 92, '"': 34, "'": 39 };
+  for (i++; i < s.length; ) {
+    const c = s[i];
+    if (c === '"') return [new TextDecoder().decode(new Uint8Array(bytes)), i + 1];
+    if (c !== "\\") {
+      const cp = s.codePointAt(i)!;
+      bytes.push(...utf8.encode(String.fromCodePoint(cp)));
+      i += cp > 0xffff ? 2 : 1;
+      continue;
+    }
+    const e = s[i + 1];
+    if (e in simple) { bytes.push(simple[e]); i += 2; continue; }
+    const hex = { x: 2, u: 4, U: 8 }[e as "x" | "u" | "U"];
+    if (hex) {
+      const n = parseInt(s.slice(i + 2, i + 2 + hex), 16);
+      if (Number.isNaN(n)) throw new Error("qeval: bad escape");
+      if (e === "x") bytes.push(n); else bytes.push(...utf8.encode(String.fromCodePoint(n)));
+      i += 2 + hex;
+      continue;
+    }
+    if (/[0-7]/.test(e)) { bytes.push(parseInt(s.slice(i + 1, i + 4), 8)); i += 4; continue; }
+    throw new Error("qeval: bad escape");
+  }
+  throw new Error("qeval: unterminated string");
+}
+
+/** Parses vm/qeval output such as ("text" string), (12 int64) or (struct{...} pkg.T), one value per result. */
+export function parseQEval(s: string): Value[] {
+  let i = 0;
+  const skip = () => { while (i < s.length && " \t\r\n,".includes(s[i])) i++; };
+  const item = (): Value => {
+    if (s[i] !== "(") throw new Error("qeval: expected ( at " + i);
+    i++;
+    const v: Value = { type: "", lit: "" };
+    const rest = s.slice(i, i + 7);
+    if (s[i] === '"') {
+      [v.lit, i] = goString(s, i);
+    } else if (rest.startsWith("struct{") || rest.startsWith("slice[") || rest.startsWith("array[")) {
+      const open = s.slice(i).search(/[{[]/);
+      const close = s[i + open] === "{" ? "}" : "]";
+      i += open + 1;
+      v.fields = [];
+      for (;;) {
+        skip();
+        if (i >= s.length) throw new Error("qeval: unterminated composite");
+        if (s[i] === close) { i++; break; }
+        v.fields.push(item());
+      }
+    } else {
+      const end = s.indexOf(" ", i);
+      if (end < 0) throw new Error("qeval: missing type");
+      v.lit = s.slice(i, end);
+      v.nil = v.lit === "" || v.lit === "nil";
+      i = end;
+    }
+    if (s[i] !== " ") throw new Error("qeval: expected space at " + i);
+    const start = ++i;
+    for (let depth = 0; i < s.length; i++) {
+      const c = s[i];
+      if ("([{".includes(c)) depth++;
+      else if ("]}".includes(c)) depth--;
+      else if (c === ")") {
+        if (depth === 0) { v.type = s.slice(start, i++); return v; }
+        depth--;
+      }
+    }
+    throw new Error("qeval: unterminated value");
+  };
+  const out: Value[] = [];
+  for (skip(); i < s.length; skip()) out.push(item());
+  return out;
+}
+
+const num = (v: Value): number => (v.nil ? 0 : Number(v.lit));
+const big = (v: Value): bigint => (v.nil ? 0n : BigInt(v.lit));
+const bool = (v: Value): boolean => v.lit === "true";
+function at(vs: Value[] | undefined, i: number, what: string): Value {
+  const v = vs?.[i];
+  if (!v) throw new Error("qeval: " + what + " is missing value " + i);
+  return v;
+}
+
+/** Primitive values as JS values, anything else as its Value tree. Kept for callers of earlier versions. */
 export function parseResults(raw: string): unknown[] {
-  return raw.trim().split("\n").map((line) => {
-    const m = /^\((.*) ([\w./*\[\]]+)\)$/.exec(line);
-    if (!m) return line;
-    const [, v, t] = m;
-    if (v.startsWith('"')) { try { return JSON.parse(v); } catch { return v; } }
-    if (t === "bool") return v === "true";
-    if (t === "int64" || t === "uint64") return BigInt(v);
-    if (/^u?int/.test(t)) return Number(v);
-    return line;
+  return parseQEval(raw).map((v) => {
+    if (v.fields) return v;
+    if (v.type === "bool") return bool(v);
+    if (v.type === "int64" || v.type === "uint64") return big(v);
+    if (/^u?int/.test(v.type)) return num(v);
+    return v.lit;
   });
+}
+
+/** Batch as declared in the realm. */
+export interface Batch {
+  ID: string;
+  Category: string;
+  Product: string;
+  Maker: string;
+  Provider: string;
+  Expiry: number;
+  Root: string;
+  Count: number;
+  Recalled: boolean;
+  RecallReason: string;
+  Height: bigint;
+}
+
+export function decodeBatch(v: Value): Batch {
+  const f = (i: number) => at(v.fields, i, "Batch");
+  return {
+    ID: f(0).lit,
+    Category: f(1).lit,
+    Product: f(2).lit,
+    Maker: f(3).lit,
+    Provider: f(4).lit,
+    Expiry: num(f(5)),
+    Root: f(6).lit,
+    Count: num(f(7)),
+    Recalled: bool(f(8)),
+    RecallReason: f(9).lit,
+    Height: big(f(10)),
+  };
+}
+
+/** Invoice as declared in the realm. */
+export interface Invoice {
+  ID: string;
+  Issuer: string;
+  Amount: bigint;
+  Label: string;
+  PurposeHash: string;
+  Kind: string;
+  Ref: string;
+  Zone: string;
+  Created: bigint;
+  Expires: bigint;
+  Status: string;
+  ReceiptID: string;
+  Payer: string;
+}
+
+export function decodeInvoice(v: Value): Invoice {
+  const f = (i: number) => at(v.fields, i, "Invoice");
+  return {
+    ID: f(0).lit,
+    Issuer: f(1).lit,
+    Amount: big(f(2)),
+    Label: f(3).lit,
+    PurposeHash: f(4).lit,
+    Kind: f(5).lit,
+    Ref: f(6).lit,
+    Zone: f(7).lit,
+    Created: big(f(8)),
+    Expires: big(f(9)),
+    Status: f(10).lit,
+    ReceiptID: f(11).lit,
+    Payer: f(12).lit,
+  };
+}
+
+/** Levy as declared in the realm. */
+export interface Levy {
+  Zone: string;
+  ID: string;
+  Name: string;
+  Amount: bigint;
+  Label: string;
+  Period: string;
+  Office: string;
+}
+
+export function decodeLevy(v: Value): Levy {
+  const f = (i: number) => at(v.fields, i, "Levy");
+  return {
+    Zone: f(0).lit,
+    ID: f(1).lit,
+    Name: f(2).lit,
+    Amount: big(f(3)),
+    Label: f(4).lit,
+    Period: f(5).lit,
+    Office: f(6).lit,
+  };
+}
+
+/** Receipt as declared in the realm. */
+export interface Receipt {
+  ID: string;
+  Kind: string;
+  Settlement: string;
+  Issuer: string;
+  PayerAddr: string;
+  PayerRef: string;
+  Amount: bigint;
+  Denom: string;
+  Label: string;
+  PurposeHash: string;
+  Ref: string;
+  Zone: string;
+  Height: bigint;
+  Status: string;
+  Links: string;
+  CodeHash: string;
+  Time: bigint;
+  Via: string;
+}
+
+export function decodeReceipt(v: Value): Receipt {
+  const f = (i: number) => at(v.fields, i, "Receipt");
+  return {
+    ID: f(0).lit,
+    Kind: f(1).lit,
+    Settlement: f(2).lit,
+    Issuer: f(3).lit,
+    PayerAddr: f(4).lit,
+    PayerRef: f(5).lit,
+    Amount: big(f(6)),
+    Denom: f(7).lit,
+    Label: f(8).lit,
+    PurposeHash: f(9).lit,
+    Ref: f(10).lit,
+    Zone: f(11).lit,
+    Height: big(f(12)),
+    Status: f(13).lit,
+    Links: f(14).lit,
+    CodeHash: f(15).lit,
+    Time: big(f(16)),
+    Via: f(17).lit,
+  };
 }
 
 /** Reads are free and need no wallet. Writes need a connected wallet and are never signed automatically. */
@@ -42,14 +269,16 @@ export class CoreClient {
     return new CoreClient(await GnoJSONRPCProvider.create(remote), wallet, pkgPath);
   }
 
-  private async read(fn: string, args: Arg[]): Promise<unknown[]> {
-    return parseResults(await this.provider.evaluateExpression(this.pkgPath, fn + "(" + args.map(lit).join(",") + ")"));
+  private async read(fn: string, args: Arg[]): Promise<Value[]> {
+    return parseQEval(await this.provider.evaluateExpression(this.pkgPath, fn + "(" + args.map(lit).join(",") + ")"));
   }
 
-  private async write(fn: string, args: Arg[], opts: TxOptions) {
+  private async write(fn: string, args: Arg[], opts: PayOptions, gas: number) {
     if (!this.wallet) throw new Error(fn + " is a write: connect a wallet to sign it");
     const coins = (n?: number) => (n ? new Map([["ugnot", n]]) : undefined);
-    return this.wallet.callMethod(this.pkgPath, fn, args.map(String), TransactionEndpoint.BROADCAST_TX_COMMIT, coins(opts.funds), coins(opts.maxDeposit));
+    const wanted = BigInt(opts.gasWanted ?? gas);
+    const fee = { gas_wanted: wanted, gas_fee: (opts.gasFee ?? Math.max(1, Number(wanted / 1000n))) + "ugnot" };
+    return this.wallet.callMethod(this.pkgPath, fn, args.map(String), TransactionEndpoint.BROADCAST_TX_COMMIT, coins(opts.funds), coins(opts.maxDeposit), fee);
   }
 
   /** The realm's Render page as Markdown. */
@@ -62,7 +291,7 @@ export class CoreClient {
    * Access: the line's borrower
    */
   acceptLine(lineID: string, opts: TxOptions = {}) {
-    return this.write("AcceptLine", [lineID], opts);
+    return this.write("AcceptLine", [lineID], opts, 50000000);
   }
 
   /**
@@ -70,7 +299,7 @@ export class CoreClient {
    * Access: the line's lender
    */
   advance(lineID: string, amountUgnot: number | bigint, purposeHash: string, opts: TxOptions = {}) {
-    return this.write("Advance", [lineID, amountUgnot, purposeHash], opts);
+    return this.write("Advance", [lineID, amountUgnot, purposeHash], opts, 50000000);
   }
 
   /**
@@ -78,7 +307,8 @@ export class CoreClient {
    * Access: anyone
    */
   async alerts(page: number | bigint): Promise<string> {
-    return (await this.read("Alerts", [page]))[0] as string;
+    const r = await this.read("Alerts", [page]);
+    return at(r, 0, "Alerts").lit;
   }
 
   /**
@@ -86,7 +316,7 @@ export class CoreClient {
    * Access: the zone's office
    */
   approveLevy(zone: string, levyID: string, name: string, amountUgnot: number | bigint, label: string, period: string, opts: TxOptions = {}) {
-    return this.write("ApproveLevy", [zone, levyID, name, amountUgnot, label, period], opts);
+    return this.write("ApproveLevy", [zone, levyID, name, amountUgnot, label, period], opts, 50000000);
   }
 
   /**
@@ -94,15 +324,16 @@ export class CoreClient {
    * Access: the subject's issuer; admin when the subject is an issuer
    */
   approvePayee(subject: string, opts: TxOptions = {}) {
-    return this.write("ApprovePayee", [subject], opts);
+    return this.write("ApprovePayee", [subject], opts, 50000000);
   }
 
   /**
    * BatchInfo returns a batch copy.
    * Access: anyone
    */
-  async batchInfo(batchID: string): Promise<[unknown, boolean]> {
-    return (await this.read("BatchInfo", [batchID])) as [unknown, boolean];
+  async batchInfo(batchID: string): Promise<[Batch, boolean]> {
+    const r = await this.read("BatchInfo", [batchID]);
+    return [decodeBatch(at(r, 0, "BatchInfo")), bool(at(r, 1, "BatchInfo"))];
   }
 
   /**
@@ -110,7 +341,7 @@ export class CoreClient {
    * Access: active issuer, outlet or collector
    */
   bindPayee(payeeAddr: string, bankCommitHex: string, opts: TxOptions = {}) {
-    return this.write("BindPayee", [payeeAddr, bankCommitHex], opts);
+    return this.write("BindPayee", [payeeAddr, bankCommitHex], opts, 50000000);
   }
 
   /**
@@ -118,7 +349,7 @@ export class CoreClient {
    * Access: the invoice's issuer
    */
   cancel(invoiceID: string, opts: TxOptions = {}) {
-    return this.write("Cancel", [invoiceID], opts);
+    return this.write("Cancel", [invoiceID], opts, 50000000);
   }
 
   /**
@@ -126,7 +357,8 @@ export class CoreClient {
    * Access: anyone
    */
   async checkHash(batchID: string, index: number | bigint, hHex: string, proofHex: string, providerOnLabel: string): Promise<string> {
-    return (await this.read("CheckHash", [batchID, index, hHex, proofHex, providerOnLabel]))[0] as string;
+    const r = await this.read("CheckHash", [batchID, index, hHex, proofHex, providerOnLabel]);
+    return at(r, 0, "CheckHash").lit;
   }
 
   /**
@@ -134,7 +366,8 @@ export class CoreClient {
    * Access: anyone
    */
   async cloneCount(batchID: string, index: number | bigint): Promise<number> {
-    return (await this.read("CloneCount", [batchID, index]))[0] as number;
+    const r = await this.read("CloneCount", [batchID, index]);
+    return num(at(r, 0, "CloneCount"));
   }
 
   /**
@@ -142,7 +375,8 @@ export class CoreClient {
    * Access: anyone
    */
   async cloneLog(batchID: string, index: number | bigint): Promise<string> {
-    return (await this.read("CloneLog", [batchID, index]))[0] as string;
+    const r = await this.read("CloneLog", [batchID, index]);
+    return at(r, 0, "CloneLog").lit;
   }
 
   /**
@@ -150,7 +384,7 @@ export class CoreClient {
    * Access: the line's lender
    */
   closeLine(lineID: string, opts: TxOptions = {}) {
-    return this.write("CloseLine", [lineID], opts);
+    return this.write("CloseLine", [lineID], opts, 50000000);
   }
 
   /**
@@ -158,7 +392,7 @@ export class CoreClient {
    * Access: the receipt's issuer
    */
   correct(receiptID: string, newPurposeHash: string, opts: TxOptions = {}) {
-    return this.write("Correct", [receiptID, newPurposeHash], opts);
+    return this.write("Correct", [receiptID, newPurposeHash], opts, 50000000);
   }
 
   /**
@@ -166,7 +400,7 @@ export class CoreClient {
    * Access: the batch's maker
    */
   correctBatch(batchID: string, field: string, value: string, opts: TxOptions = {}) {
-    return this.write("CorrectBatch", [batchID, field, value], opts);
+    return this.write("CorrectBatch", [batchID, field, value], opts, 50000000);
   }
 
   /**
@@ -174,7 +408,8 @@ export class CoreClient {
    * Access: anyone
    */
   async corrections(batchID: string): Promise<string> {
-    return (await this.read("Corrections", [batchID]))[0] as string;
+    const r = await this.read("Corrections", [batchID]);
+    return at(r, 0, "Corrections").lit;
   }
 
   /**
@@ -182,7 +417,7 @@ export class CoreClient {
    * Access: active issuer, outlet or collector with a bound payee
    */
   createInvoice(amountUgnot: number | bigint, label: string, purposeHashHex: string, ttlBlocks: number | bigint, kind: string, refHashed: string, opts: TxOptions = {}) {
-    return this.write("CreateInvoice", [amountUgnot, label, purposeHashHex, ttlBlocks, kind, refHashed], opts);
+    return this.write("CreateInvoice", [amountUgnot, label, purposeHashHex, ttlBlocks, kind, refHashed], opts, 50000000);
   }
 
   /**
@@ -190,7 +425,7 @@ export class CoreClient {
    * Access: the receipt's payer
    */
   dispute(receiptID: string, reasonHash: string, opts: TxOptions = {}) {
-    return this.write("Dispute", [receiptID, reasonHash], opts);
+    return this.write("Dispute", [receiptID, reasonHash], opts, 50000000);
   }
 
   /**
@@ -198,7 +433,8 @@ export class CoreClient {
    * Access: anyone
    */
   async disputeOf(receiptID: string): Promise<string> {
-    return (await this.read("DisputeOf", [receiptID]))[0] as string;
+    const r = await this.read("DisputeOf", [receiptID]);
+    return at(r, 0, "DisputeOf").lit;
   }
 
   /**
@@ -206,7 +442,8 @@ export class CoreClient {
    * Access: anyone
    */
   async eligibility(borrower: string): Promise<string> {
-    return (await this.read("Eligibility", [borrower]))[0] as string;
+    const r = await this.read("Eligibility", [borrower]);
+    return at(r, 0, "Eligibility").lit;
   }
 
   /**
@@ -214,23 +451,25 @@ export class CoreClient {
    * Access: the subject
    */
   finalizePayee(opts: TxOptions = {}) {
-    return this.write("FinalizePayee", [], opts);
+    return this.write("FinalizePayee", [], opts, 50000000);
   }
 
   /**
    * GetInvoice returns a copy of an invoice; false for unknown ids.
    * Access: anyone
    */
-  async getInvoice(id: string): Promise<[unknown, boolean]> {
-    return (await this.read("GetInvoice", [id])) as [unknown, boolean];
+  async getInvoice(id: string): Promise<[Invoice, boolean]> {
+    const r = await this.read("GetInvoice", [id]);
+    return [decodeInvoice(at(r, 0, "GetInvoice")), bool(at(r, 1, "GetInvoice"))];
   }
 
   /**
    * Receipt returns a copy of the receipt. Found is false for unknown ids.
    * Access: anyone
    */
-  async getReceipt(id: string): Promise<[unknown, boolean]> {
-    return (await this.read("GetReceipt", [id])) as [unknown, boolean];
+  async getReceipt(id: string): Promise<[Receipt, boolean]> {
+    const r = await this.read("GetReceipt", [id]);
+    return [decodeReceipt(at(r, 0, "GetReceipt")), bool(at(r, 1, "GetReceipt"))];
   }
 
   /**
@@ -238,7 +477,8 @@ export class CoreClient {
    * Access: anyone
    */
   async invoicePayer(id: string): Promise<string> {
-    return (await this.read("InvoicePayer", [id]))[0] as string;
+    const r = await this.read("InvoicePayer", [id]);
+    return at(r, 0, "InvoicePayer").lit;
   }
 
   /**
@@ -246,7 +486,8 @@ export class CoreClient {
    * Access: anyone
    */
   async isApproved(zone: string, name: string): Promise<boolean> {
-    return (await this.read("IsApproved", [zone, name]))[0] as boolean;
+    const r = await this.read("IsApproved", [zone, name]);
+    return bool(at(r, 0, "IsApproved"));
   }
 
   /**
@@ -254,7 +495,8 @@ export class CoreClient {
    * Access: anyone
    */
   async issuerTotals(addr: string): Promise<string> {
-    return (await this.read("IssuerTotals", [addr]))[0] as string;
+    const r = await this.read("IssuerTotals", [addr]);
+    return at(r, 0, "IssuerTotals").lit;
   }
 
   /**
@@ -262,15 +504,17 @@ export class CoreClient {
    * Access: anyone
    */
   async lastReceipt(payer: string, zone: string): Promise<[string, bigint]> {
-    return (await this.read("LastReceipt", [payer, zone])) as [string, bigint];
+    const r = await this.read("LastReceipt", [payer, zone]);
+    return [at(r, 0, "LastReceipt").lit, big(at(r, 1, "LastReceipt"))];
   }
 
   /**
    * LevyInfo returns a copy of a levy.
    * Access: anyone
    */
-  async levyInfo(zone: string, levyID: string): Promise<[unknown, boolean]> {
-    return (await this.read("LevyInfo", [zone, levyID])) as [unknown, boolean];
+  async levyInfo(zone: string, levyID: string): Promise<[Levy, boolean]> {
+    const r = await this.read("LevyInfo", [zone, levyID]);
+    return [decodeLevy(at(r, 0, "LevyInfo")), bool(at(r, 1, "LevyInfo"))];
   }
 
   /**
@@ -278,7 +522,8 @@ export class CoreClient {
    * Access: anyone
    */
   async line(id: string): Promise<string> {
-    return (await this.read("Line", [id]))[0] as string;
+    const r = await this.read("Line", [id]);
+    return at(r, 0, "Line").lit;
   }
 
   /**
@@ -286,7 +531,7 @@ export class CoreClient {
    * Access: supplier or maker
    */
   openLine(borrowerOutlet: string, limitUgnot: number | bigint, termSeconds: number | bigint, opts: TxOptions = {}) {
-    return this.write("OpenLine", [borrowerOutlet, limitUgnot, termSeconds], opts);
+    return this.write("OpenLine", [borrowerOutlet, limitUgnot, termSeconds], opts, 50000000);
   }
 
   /**
@@ -294,7 +539,8 @@ export class CoreClient {
    * Access: anyone
    */
   async outletStats(addr: string): Promise<string> {
-    return (await this.read("OutletStats", [addr]))[0] as string;
+    const r = await this.read("OutletStats", [addr]);
+    return at(r, 0, "OutletStats").lit;
   }
 
   /**
@@ -302,15 +548,16 @@ export class CoreClient {
    * Access: anyone
    */
   async paid(zone: string, levyID: string, payerRef: string, periodKey: string): Promise<string> {
-    return (await this.read("Paid", [zone, levyID, payerRef, periodKey]))[0] as string;
+    const r = await this.read("Paid", [zone, levyID, payerRef, periodKey]);
+    return at(r, 0, "Paid").lit;
   }
 
   /**
    * Pay settles an invoice on-chain: exact amount, open, unexpired. Funds are forwarded to the issuer's active payee in the same transaction.
-   * Access: anyone; payable
+   * Access: anyone; payable. Payable: pass funds in ugnot
    */
-  pay(invoiceID: string, opts: TxOptions = {}) {
-    return this.write("Pay", [invoiceID], opts);
+  pay(invoiceID: string, opts: PayOptions = {}) {
+    return this.write("Pay", [invoiceID], opts, 50000000);
   }
 
   /**
@@ -318,15 +565,15 @@ export class CoreClient {
    * Access: integrator allowlisted for PayFor
    */
   payFor(invoiceID: string, payerAddr: string, opts: TxOptions = {}) {
-    return this.write("PayFor", [invoiceID, payerAddr], opts);
+    return this.write("PayFor", [invoiceID, payerAddr], opts, 50000000);
   }
 
   /**
    * PayLevy pays a levy on-chain. The funds are forwarded to the collector's active payee in the same transaction. The double-payment check runs before any transfer.
-   * Access: anyone; payable
+   * Access: anyone; payable. Payable: pass funds in ugnot
    */
-  payLevy(zone: string, levyID: string, payerRef: string, periodKey: string, collectorAddr: string, opts: TxOptions = {}) {
-    return this.write("PayLevy", [zone, levyID, payerRef, periodKey, collectorAddr], opts);
+  payLevy(zone: string, levyID: string, payerRef: string, periodKey: string, collectorAddr: string, opts: PayOptions = {}) {
+    return this.write("PayLevy", [zone, levyID, payerRef, periodKey, collectorAddr], opts, 50000000);
   }
 
   /**
@@ -334,7 +581,8 @@ export class CoreClient {
    * Access: anyone
    */
   async payeeOf(subject: string): Promise<string> {
-    return (await this.read("PayeeOf", [subject]))[0] as string;
+    const r = await this.read("PayeeOf", [subject]);
+    return at(r, 0, "PayeeOf").lit;
   }
 
   /**
@@ -342,7 +590,7 @@ export class CoreClient {
    * Access: the subject
    */
   proposePayee(newPayee: string, bankCommitHex: string, opts: TxOptions = {}) {
-    return this.write("ProposePayee", [newPayee, bankCommitHex], opts);
+    return this.write("ProposePayee", [newPayee, bankCommitHex], opts, 50000000);
   }
 
   /**
@@ -350,7 +598,7 @@ export class CoreClient {
    * Access: the batch's maker, or a regulator
    */
   recall(batchID: string, reasonCode: string, opts: TxOptions = {}) {
-    return this.write("Recall", [batchID, reasonCode], opts);
+    return this.write("Recall", [batchID, reasonCode], opts, 50000000);
   }
 
   /**
@@ -358,7 +606,8 @@ export class CoreClient {
    * Access: anyone
    */
   async receiptCount(): Promise<number> {
-    return (await this.read("ReceiptCount", []))[0] as number;
+    const r = await this.read("ReceiptCount", []);
+    return num(at(r, 0, "ReceiptCount"));
   }
 
   /**
@@ -366,7 +615,8 @@ export class CoreClient {
    * Access: anyone
    */
   async receiptStatus(id: string): Promise<string> {
-    return (await this.read("ReceiptStatus", [id]))[0] as string;
+    const r = await this.read("ReceiptStatus", [id]);
+    return at(r, 0, "ReceiptStatus").lit;
   }
 
   /**
@@ -374,7 +624,8 @@ export class CoreClient {
    * Access: anyone
    */
   async receiptsByIssuer(addr: string, page: number | bigint): Promise<string> {
-    return (await this.read("ReceiptsByIssuer", [addr, page]))[0] as string;
+    const r = await this.read("ReceiptsByIssuer", [addr, page]);
+    return at(r, 0, "ReceiptsByIssuer").lit;
   }
 
   /**
@@ -382,15 +633,15 @@ export class CoreClient {
    * Access: active collector of the zone
    */
   recordCash(zone: string, levyID: string, payerRef: string, periodKey: string, codeHashHex: string, opts: TxOptions = {}) {
-    return this.write("RecordCash", [zone, levyID, payerRef, periodKey, codeHashHex], opts);
+    return this.write("RecordCash", [zone, levyID, payerRef, periodKey, codeHashHex], opts, 50000000);
   }
 
   /**
    * Refund returns exactly the original on-chain amount to the payer. Issuer only, payable. Creates a refund receipt linked to the original. Receipts settled in wrapped GNOT are refunded in native GNOT, 1:1.
-   * Access: the receipt's issuer; payable
+   * Access: the receipt's issuer; payable. Payable: pass funds in ugnot
    */
-  refund(receiptID: string, opts: TxOptions = {}) {
-    return this.write("Refund", [receiptID], opts);
+  refund(receiptID: string, opts: PayOptions = {}) {
+    return this.write("Refund", [receiptID], opts, 50000000);
   }
 
   /**
@@ -398,15 +649,15 @@ export class CoreClient {
    * Access: maker
    */
   registerBatch(batchID: string, category: string, product: string, providerAddr: string, expiry: number | bigint, rootHex: string, count: number | bigint, opts: TxOptions = {}) {
-    return this.write("RegisterBatch", [batchID, category, product, providerAddr, expiry, rootHex, count], opts);
+    return this.write("RegisterBatch", [batchID, category, product, providerAddr, expiry, rootHex, count], opts, 50000000);
   }
 
   /**
    * Repay settles part or all of the balance, oldest advance first, and forwards the coins to the lender's payee. The receipt is "late" if any part pays an overdue advance.
-   * Access: the line's borrower; payable
+   * Access: the line's borrower; payable. Payable: pass funds in ugnot
    */
-  repay(lineID: string, opts: TxOptions = {}) {
-    return this.write("Repay", [lineID], opts);
+  repay(lineID: string, opts: PayOptions = {}) {
+    return this.write("Repay", [lineID], opts, 50000000);
   }
 
   /**
@@ -414,7 +665,8 @@ export class CoreClient {
    * Access: anyone
    */
   async riskFlags(borrower: string): Promise<string> {
-    return (await this.read("RiskFlags", [borrower]))[0] as string;
+    const r = await this.read("RiskFlags", [borrower]);
+    return at(r, 0, "RiskFlags").lit;
   }
 
   /**
@@ -422,7 +674,8 @@ export class CoreClient {
    * Access: anyone
    */
   async selfDealing(payer: string, issuer: string): Promise<boolean> {
-    return (await this.read("SelfDealing", [payer, issuer]))[0] as boolean;
+    const r = await this.read("SelfDealing", [payer, issuer]);
+    return bool(at(r, 0, "SelfDealing"));
   }
 
   /**
@@ -430,7 +683,7 @@ export class CoreClient {
    * Access: active outlet
    */
   sell(batchID: string, index: number | bigint, hHex: string, proofHex: string, opts: TxOptions = {}) {
-    return this.write("Sell", [batchID, index, hHex, proofHex], opts);
+    return this.write("Sell", [batchID, index, hHex, proofHex], opts, 50000000);
   }
 
   /**
@@ -438,7 +691,7 @@ export class CoreClient {
    * Access: the line's lender
    */
   setLimit(lineID: string, limitUgnot: number | bigint, opts: TxOptions = {}) {
-    return this.write("SetLimit", [lineID, limitUgnot], opts);
+    return this.write("SetLimit", [lineID, limitUgnot], opts, 50000000);
   }
 
   /**
@@ -446,7 +699,8 @@ export class CoreClient {
    * Access: anyone
    */
   async soldBy(batchID: string, index: number | bigint): Promise<string> {
-    return (await this.read("SoldBy", [batchID, index]))[0] as string;
+    const r = await this.read("SoldBy", [batchID, index]);
+    return at(r, 0, "SoldBy").lit;
   }
 
   /**
@@ -454,15 +708,17 @@ export class CoreClient {
    * Access: anyone
    */
   async soldCodeHash(batchID: string, index: number | bigint): Promise<string> {
-    return (await this.read("SoldCodeHash", [batchID, index]))[0] as string;
+    const r = await this.read("SoldCodeHash", [batchID, index]);
+    return at(r, 0, "SoldCodeHash").lit;
   }
 
   /**
    * Stats returns the raw history behind the score.
    * Access: anyone
    */
-  async stats(addr: string): Promise<[number, number, number, number, number, number, number, number]> {
-    return (await this.read("Stats", [addr])) as [number, number, number, number, number, number, number, number];
+  async stats(addr: string): Promise<{ sold: number; clones: number; paid: number; refunds: number; onTime: number; late: number; disputes: number; selfDealing: number }> {
+    const r = await this.read("Stats", [addr]);
+    return { sold: num(at(r, 0, "Stats")), clones: num(at(r, 1, "Stats")), paid: num(at(r, 2, "Stats")), refunds: num(at(r, 3, "Stats")), onTime: num(at(r, 4, "Stats")), late: num(at(r, 5, "Stats")), disputes: num(at(r, 6, "Stats")), selfDealing: num(at(r, 7, "Stats")) };
   }
 
   /**
@@ -470,7 +726,8 @@ export class CoreClient {
    * Access: anyone
    */
   async today(): Promise<number> {
-    return (await this.read("Today", []))[0] as number;
+    const r = await this.read("Today", []);
+    return num(at(r, 0, "Today"));
   }
 
   /**
@@ -478,7 +735,7 @@ export class CoreClient {
    * Access: the batch's maker, or a regulator
    */
   unrecall(batchID: string, opts: TxOptions = {}) {
-    return this.write("Unrecall", [batchID], opts);
+    return this.write("Unrecall", [batchID], opts, 50000000);
   }
 
   /**
@@ -486,6 +743,7 @@ export class CoreClient {
    * Access: anyone
    */
   async verifyPayee(subject: string, bankCommitHex: string): Promise<string> {
-    return (await this.read("VerifyPayee", [subject, bankCommitHex]))[0] as string;
+    const r = await this.read("VerifyPayee", [subject, bankCommitHex]);
+    return at(r, 0, "VerifyPayee").lit;
   }
 }

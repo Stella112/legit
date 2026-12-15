@@ -24,7 +24,8 @@ type Client struct {
 
 func New(c *gnoclient.Client) *Client { return &Client{Gno: c, PkgPath: defaultPkgPath} }
 
-func (c *Client) read(fn string, args ...any) (string, error) {
+// Read evaluates fn(args...) and returns the decoded values, at least want of them.
+func (c *Client) Read(want int, fn string, args ...any) ([]Value, error) {
 	lits := make([]string, len(args))
 	for i, a := range args {
 		if s, ok := a.(string); ok {
@@ -34,13 +35,32 @@ func (c *Client) read(fn string, args ...any) (string, error) {
 		}
 	}
 	out, _, err := c.Gno.QEval(c.PkgPath, fn+"("+strings.Join(lits, ",")+")")
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	vals, err := ParseQEval(out)
+	if err == nil && len(vals) < want {
+		err = fmt.Errorf("%s returned %d values, want %d", fn, len(vals), want)
+	}
+	return vals, err
+}
+
+// GasFor returns the gas abigen read from the function's @gas tag, or the default.
+func GasFor(fn string) (wanted, fee int64) {
+	if g, ok := gas[fn]; ok {
+		return g, max(1, g/1000)
+	}
+	return 50000000, 50000
 }
 
 func (c *Client) write(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, fn string, args ...any) (*ctypes.ResultBroadcastTxCommit, error) {
 	strs := make([]string, len(args))
 	for i, a := range args {
 		strs[i] = fmt.Sprint(a)
+	}
+	if cfg.GasWanted == 0 {
+		w, f := GasFor(fn)
+		cfg.GasWanted, cfg.GasFee = w, fmt.Sprintf("%dugnot", f)
 	}
 	return c.Gno.Call(cfg, vm.NewMsgCall(caller, send, c.PkgPath, fn, strs))
 }
@@ -51,147 +71,255 @@ func (c *Client) RenderPage(path string) (string, error) {
 	return out, err
 }
 
+// gas holds @gas tags from the source.
+var gas = map[string]int64{}
+
 // AddIssuer: AddIssuer registers an issuer. Admin only.
 // Access: undocumented: read the source before relying on it
 func (c *Client) AddIssuer(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, addr string, name string, kind string, zone string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("AddIssuer is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "AddIssuer", addr, name, kind, zone)
 }
 
 // AddOutlet: AddOutlet registers an outlet or collector under the calling issuer. Collectors may only be added by an active office issuer and inherit its zone. Outlets may be added by any other active issuer except providers.
 // Access: undocumented: read the source before relying on it
 func (c *Client) AddOutlet(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, addr string, name string, zone string, kind string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("AddOutlet is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "AddOutlet", addr, name, zone, kind)
 }
 
 // Admin: (no description in source)
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) Admin() (string, error) {
-	return c.read("Admin")
+func (c *Client) Admin() (r0 string, err error) {
+	vals, err := c.Read(1, "Admin")
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // AllowIntegrator: AllowIntegrator lets a deployed realm call the listed write functions of other Legit realms. Admin only.
 // Access: undocumented: read the source before relying on it
 func (c *Client) AllowIntegrator(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, pkgPath string, funcsCSV string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("AllowIntegrator is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "AllowIntegrator", pkgPath, funcsCSV)
 }
 
 // AllowToken: (no description in source)
 // Access: undocumented: read the source before relying on it
 func (c *Client) AllowToken(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, tokenPath string, symbol string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("AllowToken is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "AllowToken", tokenPath, symbol)
 }
 
 // IntegratorAllowed: (no description in source)
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) IntegratorAllowed(pkgPath string, fn string) (string, error) {
-	return c.read("IntegratorAllowed", pkgPath, fn)
+func (c *Client) IntegratorAllowed(pkgPath string, fn string) (r0 bool, err error) {
+	vals, err := c.Read(1, "IntegratorAllowed", pkgPath, fn)
+	if err != nil {
+		return
+	}
+	if r0, err = decBool(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // IsActiveActor: IsActiveActor: any active issuer, or active outlet/collector under an active issuer.
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) IsActiveActor(addr string) (string, error) {
-	return c.read("IsActiveActor", addr)
+func (c *Client) IsActiveActor(addr string) (r0 bool, err error) {
+	vals, err := c.Read(1, "IsActiveActor", addr)
+	if err != nil {
+		return
+	}
+	if r0, err = decBool(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // IsActiveIssuer: IsActiveIssuer reports whether addr is any active issuer.
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) IsActiveIssuer(addr string) (string, error) {
-	return c.read("IsActiveIssuer", addr)
+func (c *Client) IsActiveIssuer(addr string) (r0 bool, err error) {
+	vals, err := c.Read(1, "IsActiveIssuer", addr)
+	if err != nil {
+		return
+	}
+	if r0, err = decBool(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // IsCollector: IsCollector reports whether addr is an active collector in the zone whose issuer is active.
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) IsCollector(addr string, zone string) (string, error) {
-	return c.read("IsCollector", addr, zone)
+func (c *Client) IsCollector(addr string, zone string) (r0 bool, err error) {
+	vals, err := c.Read(1, "IsCollector", addr, zone)
+	if err != nil {
+		return
+	}
+	if r0, err = decBool(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // IsIssuer: IsIssuer reports whether addr is an active issuer of the given kind.
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) IsIssuer(addr string, kind string) (string, error) {
-	return c.read("IsIssuer", addr, kind)
+func (c *Client) IsIssuer(addr string, kind string) (r0 bool, err error) {
+	vals, err := c.Read(1, "IsIssuer", addr, kind)
+	if err != nil {
+		return
+	}
+	if r0, err = decBool(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // IsOutlet: IsOutlet reports whether addr is an active outlet (kind outlet) whose issuer is active.
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) IsOutlet(addr string) (string, error) {
-	return c.read("IsOutlet", addr)
+func (c *Client) IsOutlet(addr string) (r0 bool, err error) {
+	vals, err := c.Read(1, "IsOutlet", addr)
+	if err != nil {
+		return
+	}
+	if r0, err = decBool(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // IssuerKind: IssuerKind returns the kind of an issuer ("" if unknown).
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) IssuerKind(addr string) (string, error) {
-	return c.read("IssuerKind", addr)
+func (c *Client) IssuerKind(addr string) (r0 string, err error) {
+	vals, err := c.Read(1, "IssuerKind", addr)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // IssuerOf: IssuerOf returns the issuer of an outlet/collector, or addr itself when addr is an issuer.
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) IssuerOf(addr string) (string, error) {
-	return c.read("IssuerOf", addr)
+func (c *Client) IssuerOf(addr string) (r0 string, err error) {
+	vals, err := c.Read(1, "IssuerOf", addr)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // IssuerZone: IssuerZone returns the zone of an issuer.
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) IssuerZone(addr string) (string, error) {
-	return c.read("IssuerZone", addr)
+func (c *Client) IssuerZone(addr string) (r0 string, err error) {
+	vals, err := c.Read(1, "IssuerZone", addr)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // NameOf: NameOf returns the display name of an issuer or outlet.
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) NameOf(addr string) (string, error) {
-	return c.read("NameOf", addr)
+func (c *Client) NameOf(addr string) (r0 string, err error) {
+	vals, err := c.Read(1, "NameOf", addr)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // RevokeIntegrator: (no description in source)
 // Access: undocumented: read the source before relying on it
 func (c *Client) RevokeIntegrator(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, pkgPath string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("RevokeIntegrator is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "RevokeIntegrator", pkgPath)
 }
 
 // RevokeToken: (no description in source)
 // Access: undocumented: read the source before relying on it
 func (c *Client) RevokeToken(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, tokenPath string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("RevokeToken is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "RevokeToken", tokenPath)
 }
 
 // SetIssuerActive: SetIssuerActive revokes (false) or restores (true) an issuer. Admin only.
 // Access: undocumented: read the source before relying on it
 func (c *Client) SetIssuerActive(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, addr string, active bool) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("SetIssuerActive is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "SetIssuerActive", addr, active)
 }
 
 // SetOutletActive: SetOutletActive can be called by the outlet's own issuer or the admin.
 // Access: undocumented: read the source before relying on it
 func (c *Client) SetOutletActive(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, addr string, active bool) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("SetOutletActive is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "SetOutletActive", addr, active)
 }
 
 // TokenAllowed: (no description in source)
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) TokenAllowed(tokenPath string) (string, error) {
-	return c.read("TokenAllowed", tokenPath)
+func (c *Client) TokenAllowed(tokenPath string) (r0 bool, err error) {
+	vals, err := c.Read(1, "TokenAllowed", tokenPath)
+	if err != nil {
+		return
+	}
+	if r0, err = decBool(vals[0]); err != nil {
+		return
+	}
+	return
 }
 
 // TransferAdmin: TransferAdmin hands admin to newAdmin. Admin only.
 // Access: undocumented: read the source before relying on it
 func (c *Client) TransferAdmin(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, newAdmin string) (*ctypes.ResultBroadcastTxCommit, error) {
+	if !send.IsZero() {
+		return nil, fmt.Errorf("TransferAdmin is not payable: send no coins")
+	}
 	return c.write(cfg, caller, send, "TransferAdmin", newAdmin)
 }
 
 // ZoneOf: ZoneOf returns the zone of an outlet or issuer.
 // Access: undocumented: read the source before relying on it
-// Returns the raw vm/qeval text.
-func (c *Client) ZoneOf(addr string) (string, error) {
-	return c.read("ZoneOf", addr)
+func (c *Client) ZoneOf(addr string) (r0 string, err error) {
+	vals, err := c.Read(1, "ZoneOf", addr)
+	if err != nil {
+		return
+	}
+	if r0, err = decString(vals[0]); err != nil {
+		return
+	}
+	return
 }
