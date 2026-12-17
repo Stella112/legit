@@ -79,3 +79,17 @@
 - site/index.html rebuilt with its own stylesheet (site/landing.css); the dashboard keeps style.css. Layout: floating pill nav, large hero with selection-box words, a QR box that hands off to the checker, a live ticker, a dark showcase holding the live R10 receipt, problem cards, the checker, a module list with one panel at a time (keyboard arrows), Why Gno.land, architecture, live links, demo steps, limits, dark footer.
 - Fonts self-hosted (Inter Tight variable, IBM Plex Mono; SIL OFL, licences in site/fonts/), so the page still loads nothing from third parties.
 - Tested locally: R10 card and counters load live, sample checks (sold, clone) correct, hero box runs a sample, tabs switch, no console errors, no horizontal overflow at 375px, light and dark.
+
+## 2026-12-17 mainnet deploy (gnoland-1)
+
+- Pre-checks 13:10-13:20 UTC: chain gnoland-1, deployer 50 GNOT, all 7 paths free, gas price 1ugnot/1000gas (same as Onyx), every outside import present on mainnet, GnoSwap router ExactOutSwapRoute and grc20reg signatures identical to Onyx, gno 0.9 and chain stdlibs identical. All 7 packages: gno test ok and lint clean (13:15-13:17 UTC). VPS copy byte-identical (md5 deploy.sh a6cd76f7, render.gno eb2ef09e). Largest package core 55 KB (MaxTxBytes 1 MB, MaxGas 3e9).
+- Owner ran `bash deploy/deploy.sh mainnet` (typed "deploy mainnet"); every addpkg OK:
+  - codeproof/v1 xB8hQQ6qvEMt866qC18fPBkmjitgSPcCDBz9UWIsELY= height 2348576 gas 5895174
+  - legitscore/v1 zsSg15ymwvbzfMHqk9bDoILSQyJcDs8OZ3S+34yG8iw= height 2348579 gas 5648885
+  - registry/v1 qn6r6mPmCalwGvyBcZdR7ULYpUNPY4YH+TMsnKCjb5M= height 2348596 gas 17818354
+  - core/v1 D5+KgvuJ3H4B3sAAoHM95NXWEkCPF4zsmJnYE7GwnV8= height 2348601 gas 74018250
+  - social/v1 YU/q9lkrMEx/NKju1Ya7Xd0aj9NvyK8VT6LN2yqlB6c= height 2348605 gas 17286930
+  - bounty/v1 ow0+AHXWmB4W/eKw32oZGkzsYbQJ+dZXmTr/NBgEoRY= height 2348615 gas 13158389
+  - swap/v1 XWWA0GBXUlwlOp17nEWkh3h7FdrO3p+e99GC1egLVxE= height 2348617 gas 7038843
+- Mainnet uses an inert code-submission policy: vm/qpkgmeta_json shows all 7 "inert, waiting for a package approver"; storage deposits are charged at enable time (balance 48.35 GNOT after fees). gpas.gno.land 13:28 UTC: codeproof, legitscore, registry passed (enabling 14:21-14:22 UTC); core, social, bounty, swap in review queue.
+- Website wallet actions (site/app.html, wallet.js): Adena API checked against docs.adena.app (AddEstablish, GetAccount, GetNetwork, SwitchNetwork, DoContract, On). Local test on Onyx: live previews for invoice, levy, review and repay; known-invalid calls blocked (paid invoice, unauthorised collector, zero repayment, wrong payer); full sign/confirm/receipt path checked with a mock wallet returning the real tx lgiBIPj0… (confirmed at 1879958, receipt R10 shown). No console errors, no overflow at 375px.
