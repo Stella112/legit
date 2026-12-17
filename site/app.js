@@ -225,10 +225,10 @@ function init() {
   const core = net.core.split("/legit/")[1];
   const links = [
     page(core, "Home", "receipts, batches and credit lines"),
-    page(`${core}:batch/AMX-2412`, "A medicine batch", "maker, provider, expiry, recall status"),
+    page(`${core}:batch/${net.demo.batch}`, "A medicine batch", "maker, provider, expiry, recall status"),
     page(`${core}:recalls`, "Recalls and clone alerts", "public alerts"),
-    page(`${core}:invoice/I2`, "An invoice paid through GnoSwap", "naira label next to the GNOT amount"),
-    page(`${core}:line/L1`, "A supplier credit line", "repayments and eligibility"),
+    page(`${core}:invoice/${net.demo.invoice}`, "A paid invoice", net.demo.invoiceNote),
+    page(`${core}:line/${net.demo.line}`, "A supplier credit line", "repayments and eligibility"),
     page(`${core}:levies/oshodi`, "Approved market levies", "Oshodi market"),
     page("social/v1:zone/oshodi", "Market board", "receipt-gated posts and collector reports"),
     page("registry/v1:zone/oshodi", "Authorised collectors", "who may collect in Oshodi"),
@@ -238,6 +238,8 @@ function init() {
   $("live-links").append(...links);
 
   if (!net.samples) document.querySelector(".samples").hidden = true;
+  // A sample needs its pack on this network; "bad" and "forged" reuse pack 1.
+  document.querySelectorAll("[data-sample]").forEach((b) => { const k = b.dataset.sample; if (net.samples && !net.samples[k === "bad" || k === "forged" ? "1" : k]) b.hidden = true; });
   document.querySelectorAll("[data-sample]").forEach((btn) => btn.addEventListener("click", () => fillSample(btn.dataset.sample)));
   $("check-form").addEventListener("submit", check);
   $("share").addEventListener("click", async () => {

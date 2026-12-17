@@ -16,15 +16,22 @@ const NETWORKS = {
     },
     seller: "g1rk82cpgvzezmxau5tg4ha68rpc63pyh6yna06e",
     receipt: "R10", // the invoice paid in GNS through GnoSwap
+    demo: { batch: "AMX-2412", invoice: "I2", invoiceNote: "paid in GNS through GnoSwap", line: "L1" },
     zones: ["oshodi", "kano"],
   },
   mainnet: {
     label: "Gno.land mainnet", rpc: "https://rpc.gno.land", web: "https://gno.land",
-    core: `gno.land/r/${NS}/legit/core/v1`, samples: null, seller: null, receipt: null, zones: ["oshodi", "kano"],
+    core: `gno.land/r/${NS}/legit/core/v1`,
+    // Sample data from the mainnet test run. This pack's code is public: a review revealed it.
+    samples: { "1": { qr: "LEGIT:LGT-MAIN-01:0:7df4bd23a099a54db8a701a3fd17edde4f5c426ec3fdb0a5f41e4a7899604a37:109974b04609308449ace01195e9308a143042f3189ffc3976616606f88e9a9e9e1fd78d6caea4fea56830182bbbcffc012f3799e568e95e34977a3e70a59e74", code: "6K56VTAJG8" } },
+    seller: "g1jjdkc9fr86egd3fvgzenug3ch659z4gjvgcq98",
+    receipt: "R1", // an invoice paid through the website, see docs/WALLET_EVIDENCE.md
+    demo: { batch: "LGT-MAIN-01", invoice: "I1", invoiceNote: "paid through the website wallet flow", line: "L1" },
+    zones: ["oshodi"],
   },
 };
-// Onyx until the mainnet deploy; ?net=mainnet switches.
-const DEFAULT_NET = "onyx";
+// Mainnet by default; ?net=onyx shows the larger testnet demo.
+const DEFAULT_NET = "mainnet";
 
 const params = new URLSearchParams(location.search);
 const net = NETWORKS[params.get("net")] || NETWORKS[DEFAULT_NET];

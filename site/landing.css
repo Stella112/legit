@@ -309,3 +309,5 @@ td:first-child { white-space: nowrap; }
   .stage { border-radius: 22px; }
   td { padding: 12px 14px; }
 }
+
+.live-note { max-width: 760px; margin: -24px 0 32px; }

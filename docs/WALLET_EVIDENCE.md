@@ -1,6 +1,6 @@
 # Wallet actions: evidence on Gno.land mainnet
 
-Run on **2026-12-17, 15:23–15:40 UTC**, on `gnoland-1`, through the live website
+Run on **2026-12-17, 15:23–15:40 UTC** (reviews at 20:25–20:40 UTC, after `social` went live), on `gnoland-1`, through the live website
 <https://legit-wheat.vercel.app/app.html?net=mainnet>. Every hash below was then read back from
 `https://rpc.gno.land` (`/tx`) and confirmed successful; the resulting receipts and the credit line were read
 with `GetReceipt` and `Line`. All names are **sample data**, not real companies. Amounts are deliberately tiny.
@@ -29,7 +29,7 @@ Test accounts:
 | collector | `g1pnmf72g4anlmsnpxw5jand7h0x2jqv0tpvd5uy` |
 | buyer | `g1674g3at940lj3g8vnder27mjuan3j2l339ay69` |
 
-## Website actions (10, all confirmed on mainnet)
+## Website actions (12 in total: 10 here, 2 reviews below, all confirmed on mainnet)
 
 | # | Action | Signer | Tx | Block | Gas used |
 | --- | --- | --- | --- | --- | --- |
@@ -48,10 +48,15 @@ Resulting state, read from the chain: R1 invoice 0.01 GNOT (buyer → maker), R2
 R3 purchase (the recorded sale), R4 advance 0.02 GNOT, R5 repayment 0.02 GNOT on time; line L1 active with nothing
 outstanding.
 
-## Reviews
+## Reviews (2, confirmed on mainnet after the social realm went live)
 
-Pending: the `social` realm passed the mainnet package checker and is enabled at 16:22 UTC. The two review actions
-run once it is live; see below when added.
+| # | Action | Signer | Tx | Block | Gas used |
+| --- | --- | --- | --- | --- | --- |
+| 11 | Reviews > Review a seller you paid: receipt R1, 5 stars ([preview](evidence/mainnet/11-review-receipt-preview.jpg), [confirmed](evidence/mainnet/11-review-receipt-done.jpg)) | buyer | [`i5oCWJPsrSs9…`](https://gnoscan.io/transactions/details?txhash=i5oCWJPsrSs9ptJcz1xz9HT1%2BxjubCg9v2ZxvFo%2FoQ0%3D) | 2355072 | 14,906,292 |
+| 12 | Reviews > Review the outlet that sold your pack: LGT-MAIN-01 #0, 5 stars ([preview](evidence/mainnet/12-review-pack-preview.jpg), [confirmed](evidence/mainnet/12-review-pack-done.jpg)) | buyer | [`KCyPfX78DtaL…`](https://gnoscan.io/transactions/details?txhash=KCyPfX78DtaLSduNiRFidySELqX7xQiWHH2rFbnbvmc%3D) | 2355983 | 14,000,473 |
+
+Read back from `social/v1.Summary`: the maker shows `reviews=1|average=5.0`, the outlet `reviews=1|average=5.0`. The pack
+review's transaction contains that pack's code, which is now spent; the public page shows only the outlet and the rating.
 
 ## Known-invalid transactions blocked before signing (6)
 
@@ -75,6 +80,13 @@ Nothing was signed for these: the preview marked the failing check and kept the 
 | S3 | core.RegisterBatch LGT-MAIN-01, 4 packs | maker | [`cphc6+mfpSk0…`](https://gnoscan.io/transactions/details?txhash=cphc6%2BmfpSk0PZApgK7hXBgGBVWv0xGKiHEwoCdmi%2FU%3D) | 2350455 | 10,229,824 |
 | S4 | core.ApproveLevy oshodi daily-stall, 0.01 GNOT, daily | office | [`tw27lBgxYLrx…`](https://gnoscan.io/transactions/details?txhash=tw27lBgxYLrx1RlcLKohaI5XLYBfHOOUgLxCarae1P0%3D) | 2350559 | 9,681,658 |
 
+Two transfers between test keys moved funds to the buyer for the reviews' storage deposits:
+
+| # | Action | Signer | Tx | Block | Gas used |
+| --- | --- | --- | --- | --- | --- |
+| M | bank send 0.7 GNOT, office → buyer | office | [`4Lig93t2qEfz…`](https://gnoscan.io/transactions/details?txhash=4Lig93t2qEfzOxerZQp6f9Wq7QCyGdtxlAt%2BnizcPUk%3D) | 2355235 | 934,652 |
+| M | bank send 0.7 GNOT, collector → buyer | collector | [`/+WGFlUGV2zd…`](https://gnoscan.io/transactions/details?txhash=%2F%2BWGFlUGV2zdzjhAgh81rM8fjmRIsd7%2BIJC9dQKa3og%3D) | 2355240 | 934,666 |
+
 ## Owner transactions (deployer, CLI): funding and issuer registration (13)
 
 | # | Action | Signer | Tx | Block | Gas used |
@@ -95,7 +107,7 @@ Nothing was signed for these: the preview marked the failing check and kept the 
 
 ## What this run taught us
 
-- **Storage deposits dominate the cost on a fresh realm.** The first write into each of core's tables locked a
+- **Storage deposits dominate the cost on a fresh realm.** The first review (the first write into `social`) locked about 0.9 GNOT. The first write into each of core's tables locked a
   storage deposit of roughly 0.3 to 0.6 GNOT on top of the fee. The first levy approval and the first sale were
   refused for `insufficient coins` until the keys were topped up (error captured: `lockStorageDeposit failed …
   insufficient coins`). Enabling core itself charged about 14.9 GNOT of deposit to the deployer.
