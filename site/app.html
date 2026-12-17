@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://rpc.onyx.testnets.gno.land https://rpc.gno.land; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Use Legit: pay, sell, lend and review with your wallet</title>
+<meta name="description" content="Pay invoices and levies, record sales, run supplier credit and leave verified reviews on Gno.land, with a human-readable preview of every transaction.">
+<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="landing.css?v=3">
+<link rel="stylesheet" href="dash.css?v=2">
+<link rel="stylesheet" href="app.css?v=2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f4a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body class="dash">
+<header class="nav-shell">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>Legit</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#check">Check a pack</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="https://github.com/Stella112/legit">Code</a>
+    </div>
+    <a class="btn btn-dark btn-sm" href="app.html" aria-current="page">Use Legit</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="dash-head">
+    <div>
+      <p class="eyebrow live-eyebrow"><span class="pulse" aria-hidden="true"></span>Signed with your wallet</p>
+      <h1 class="dash-title">Use Legit</h1>
+      <p class="muted" id="net-line"></p>
+    </div>
+  </div>
+
+  <p class="banner">Every action shows a <b>transaction preview</b> built from live chain data and the exact parameters you will sign. Known-invalid transactions are blocked. Checking a pack stays free and needs no wallet: <a href="./#check">check a pack</a>.</p>
+
+  <section class="panel wallet-panel" aria-label="Wallet"><div id="wallet"></div></section>
+
+  <div class="app-tabs" role="tablist" aria-label="Actions">
+    <button role="tab" id="t-pay" aria-controls="p-pay" aria-selected="true">Pay an invoice</button>
+    <button role="tab" id="t-levy" aria-controls="p-levy" aria-selected="false">Pay a levy</button>
+    <button role="tab" id="t-sell" aria-controls="p-sell" aria-selected="false">Seller</button>
+    <button role="tab" id="t-credit" aria-controls="p-credit" aria-selected="false">Supplier credit</button>
+    <button role="tab" id="t-review" aria-controls="p-review" aria-selected="false">Reviews</button>
+  </div>
+
+  <section class="tabpanel" role="tabpanel" id="p-pay" aria-labelledby="t-pay">
+    <div class="act">
+      <form data-action="payInvoice" autocomplete="off">
+        <h2>Pay an invoice</h2>
+        <p class="muted">The money goes straight to the seller's registered payee in the same transaction. Legit never holds it.</p>
+        <label for="f-inv">Invoice id</label>
+        <input id="f-inv" name="invoice" placeholder="I2" required spellcheck="false">
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="tabpanel" role="tabpanel" id="p-levy" aria-labelledby="t-levy" hidden>
+    <div class="act">
+      <form data-action="payLevy" autocomplete="off">
+        <h2>Pay a market levy</h2>
+        <p class="muted">Only approved levies and authorised collectors can be paid. Paying twice for the same period is blocked.</p>
+        <label for="f-zone">Market</label>
+        <select id="f-zone" name="zone"></select>
+        <label for="f-levy">Levy id</label>
+        <input id="f-levy" name="levy" value="daily-stall" required spellcheck="false">
+        <label for="f-stall">Your stall or trader ID <span class="muted">(hashed in your browser)</span></label>
+        <input id="f-stall" name="stall" placeholder="stall-18" required spellcheck="false">
+        <label for="f-coll">Collector's address</label>
+        <input id="f-coll" name="collector" placeholder="g1…" required spellcheck="false">
+        <label for="f-period">Period <span class="muted">(blank = today, this week or this month)</span></label>
+        <input id="f-period" name="period" placeholder="D:20261217" spellcheck="false">
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="tabpanel" role="tabpanel" id="p-sell" aria-labelledby="t-sell" hidden>
+    <div class="act">
+      <form data-action="bindPayee" autocomplete="off">
+        <h2>Bind your payee</h2>
+        <p class="muted">Once, before you invoice: where payments to you are forwarded. Changing it later takes approval and 24 hours.</p>
+        <label for="f-payee">Payee address <span class="muted">(blank = this wallet)</span></label>
+        <input id="f-payee" name="payee" placeholder="g1…" spellcheck="false">
+        <label for="f-bank">Bank account it stands for <span class="muted">(only its hash is sent)</span></label>
+        <input id="f-bank" name="bank" placeholder="GTBank 0123456789" required>
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+    <div class="act">
+      <form data-action="createInvoice" autocomplete="off">
+        <h2>Create an invoice</h2>
+        <p class="muted">For registered sellers and collectors with a payee. Share the link it gives you.</p>
+        <label for="f-amt">Amount in GNOT</label>
+        <input id="f-amt" name="amount" placeholder="0.1" inputmode="decimal" required>
+        <label for="f-label">Label the payer sees <span class="muted">(e.g. the naira price)</span></label>
+        <input id="f-label" name="label" maxlength="64" placeholder="N1000" required>
+        <label for="f-kind">Kind</label>
+        <select id="f-kind" name="kind"><option>goods</option><option>service</option><option>levy</option></select>
+        <label for="f-purpose">Purpose <span class="muted">(optional, only its hash is sent)</span></label>
+        <input id="f-purpose" name="purpose" placeholder="2 packs of amoxicillin">
+        <label for="f-hours">Valid for (hours)</label>
+        <input id="f-hours" name="hours" type="number" min="1" max="720" value="24">
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+    <div class="act">
+      <form data-action="recordSale" autocomplete="off">
+        <h2>Record a sale</h2>
+        <p class="muted">For registered outlets. Paste the pack's QR text; the secret code is not needed and not sent.</p>
+        <label for="f-qr">Pack QR text</label>
+        <input id="f-qr" name="qr" placeholder="LEGIT:AMX-2412:5:…" required spellcheck="false">
+        <label class="check-line"><input type="checkbox" name="confirmClone"> If this code was already sold, record it as clone evidence</label>
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="tabpanel" role="tabpanel" id="p-credit" aria-labelledby="t-credit" hidden>
+    <div class="act">
+      <form data-action="openLine" autocomplete="off">
+        <h2>Offer a credit line <span class="who">supplier</span></h2>
+        <label for="f-bor">Borrower outlet's address</label>
+        <input id="f-bor" name="borrower" placeholder="g1…" required spellcheck="false">
+        <label for="f-lim">Limit in GNOT</label>
+        <input id="f-lim" name="limit" placeholder="0.5" inputmode="decimal" required>
+        <label for="f-days">Days to repay each advance</label>
+        <input id="f-days" name="days" type="number" min="1" max="366" value="30">
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+    <div class="act">
+      <form data-action="acceptLine" autocomplete="off">
+        <h2>Accept a credit line <span class="who">borrower</span></h2>
+        <label for="f-line1">Line id</label>
+        <input id="f-line1" name="line" placeholder="L2" required spellcheck="false">
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+    <div class="act">
+      <form data-action="advance" autocomplete="off">
+        <h2>Advance goods on credit <span class="who">supplier</span></h2>
+        <label for="f-line2">Line id</label>
+        <input id="f-line2" name="line" placeholder="L2" required spellcheck="false">
+        <label for="f-adv">Value in GNOT</label>
+        <input id="f-adv" name="amount" placeholder="0.2" inputmode="decimal" required>
+        <label for="f-advp">What was supplied <span class="muted">(only its hash is sent)</span></label>
+        <input id="f-advp" name="purpose" placeholder="10 bags of fertiliser">
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+    <div class="act">
+      <form data-action="repay" autocomplete="off">
+        <h2>Repay <span class="who">borrower</span></h2>
+        <label for="f-line3">Line id</label>
+        <input id="f-line3" name="line" placeholder="L2" required spellcheck="false">
+        <label for="f-rep">Amount in GNOT <span class="muted">(blank = everything outstanding)</span></label>
+        <input id="f-rep" name="amount" placeholder="0.08" inputmode="decimal">
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="tabpanel" role="tabpanel" id="p-review" aria-labelledby="t-review" hidden>
+    <div class="act">
+      <form data-action="reviewReceipt" autocomplete="off">
+        <h2>Review a seller you paid</h2>
+        <p class="muted">Only the on-chain payer of a receipt can review it, once.</p>
+        <label for="f-rid">Receipt id</label>
+        <input id="f-rid" name="receipt" placeholder="R10" required spellcheck="false">
+        <label for="f-st1">Rating</label>
+        <select id="f-st1" name="stars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select>
+        <label for="f-tx1">Review</label>
+        <input id="f-tx1" name="text" maxlength="280" placeholder="Paid in GNS, received fast." required>
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+    <div class="act">
+      <form data-action="reviewPack" autocomplete="off">
+        <h2>Review the outlet that sold your pack</h2>
+        <p class="muted">Unlocked by the pack's scratched code. The public page shows the outlet and rating, never the medicine.</p>
+        <label for="f-qr2">Pack QR text</label>
+        <input id="f-qr2" name="qr" placeholder="LEGIT:AMX-2412:5:…" required spellcheck="false">
+        <label for="f-code2">Scratched code</label>
+        <input id="f-code2" name="code" placeholder="10 letters and digits" required spellcheck="false" autocapitalize="characters">
+        <label for="f-st2">Rating</label>
+        <select id="f-st2" name="stars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select>
+        <label for="f-tx2">Review</label>
+        <input id="f-tx2" name="text" maxlength="280" placeholder="Sealed pack, helpful staff." required>
+        <button class="btn btn-dark" type="submit">Preview</button>
+      </form>
+      <div class="preview" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot dash-foot">
+  <div class="wrap">
+    <p class="foot-title">Check it's real.</p>
+    <p class="foot-cta"><a class="btn btn-lime" href="dashboard.html">Live dashboard</a><a class="btn btn-ghost-dark" href="https://github.com/Stella112/legit">Source on GitHub</a></p>
+    <div class="foot-grid">
+      <div><a class="brand light" href="./"><span class="mark" aria-hidden="true"></span>Legit</a><p class="small">This page never sees your keys. Adena signs; the page only prepares, previews and confirms. No trackers. Not affiliated with Gno.land.</p></div>
+      <ul class="foot-links">
+        <li><a href="./">Home and pack checker</a></li>
+        <li><a href="dashboard.html">Live dashboard</a></li>
+        <li><a href="https://github.com/Stella112/legit/blob/main/generated/core/API.md">API docs (generated by abigen)</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="chain.js?v=4"></script>
+<script src="wallet.js?v=3"></script>
+</body>
+</html>

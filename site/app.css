@@ -1,0 +1,56 @@
+/* Use Legit (wallet actions), on top of landing.css and dash.css. */
+.wallet-panel { margin-bottom: 18px; }
+#wallet p { margin: 0; }
+.w-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.w-row b { font-weight: 500; }
+.w-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.w-dot.good { background: var(--green-2); } .w-dot.bad { background: var(--bad); }
+.w-warn { margin-top: 12px !important; padding: 12px 14px; border-radius: 12px; background: var(--bad-bg); color: var(--bad); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.w-roles { margin-top: 12px !important; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; }
+.mono { font-family: var(--mono); }
+
+.app-tabs { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 14px; padding-bottom: 4px; scrollbar-width: none; }
+.app-tabs::-webkit-scrollbar { display: none; }
+.app-tabs button { flex: none; height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink); font: 500 15px var(--sans); cursor: pointer; }
+.app-tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.tabpanel { display: grid; gap: 12px; }
+.act { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; align-items: start; }
+.act form { padding: clamp(20px, 2.4vw, 28px); border-radius: 24px; background: var(--card); border: 1px solid var(--line); }
+.act h2 { margin: 0 0 6px; font-weight: 500; font-size: 24px; letter-spacing: -.025em; display: flex; align-items: center; gap: 10px; }
+.act form > .muted { margin: 0 0 6px; font-size: 15px; }
+.act select { width: 100%; height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg); color: var(--ink); font: 15px var(--sans); }
+.act form .btn { margin-top: 18px; }
+.who { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 4px 8px; border-radius: 7px; background: var(--bg-2); color: var(--muted); }
+.check-line { display: flex; gap: 10px; align-items: center; text-transform: none; letter-spacing: 0; font: 14px var(--sans); color: var(--ink-2); }
+.check-line input { width: 18px; height: 18px; }
+
+.preview:empty { display: none; }
+.pv, .preview > p { padding: clamp(20px, 2.4vw, 28px); border-radius: 24px; background: var(--card); border: 1px solid var(--line); margin: 0; }
+.pv h3 { margin: 0 0 12px; font-weight: 500; font-size: 26px; letter-spacing: -.03em; }
+.pv dl, .pv-receipt dl { margin: 0 0 14px; }
+.pv dl div, .pv-receipt dl div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.pv dt, .pv-receipt dt { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-top: 3px; }
+.pv dd, .pv-receipt dd { margin: 0; overflow-wrap: anywhere; }
+.pv-checks { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.pv-checks li { position: relative; padding-left: 26px; font-size: 14.5px; }
+.pv-checks li::before { position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 5px; font: 600 12px/18px var(--mono); text-align: center; }
+.pv-checks li.ok::before { content: "✓"; background: var(--good-bg); color: var(--good); }
+.pv-checks li.no { color: var(--bad); font-weight: 500; }
+.pv-checks li.no::before { content: "✕"; background: var(--bad-bg); color: var(--bad); }
+.pv details { margin: 0 0 16px; }
+.pv summary { cursor: pointer; font: 500 12.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.pv pre { margin: 10px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font: 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pv .btn[disabled] { background: var(--bg-2); color: var(--muted); cursor: not-allowed; }
+.pv-status:empty { display: none; }
+.pv-status { margin-top: 14px; }
+.pv-status p { margin: 6px 0; }
+.pv-error { color: var(--bad); font-weight: 500; }
+.preview > .pv-error { background: var(--bad-bg); border-color: transparent; }
+.pv-done { padding: 16px 18px; border-radius: 16px; background: var(--good-bg); }
+.pv-done .small { overflow-wrap: anywhere; color: var(--ink-2); }
+.pv-receipt { margin-top: 12px; padding: 16px 18px; border-radius: 14px; background: var(--card); }
+
+@media (max-width: 860px) { .act { grid-template-columns: 1fr; } .pv dl div, .pv-receipt dl div { grid-template-columns: 1fr; gap: 2px; } }
+
+.banner::before { content: "Preview first"; }
