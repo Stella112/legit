@@ -3,7 +3,7 @@ import { GnoJSONRPCProvider, type GnoWallet } from "@gnolang/gno-js-client";
 import { TransactionEndpoint } from "@gnolang/tm2-js-client";
 
 export const PKG_PATH = "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/swap/v1";
-export const DEFAULT_REMOTE = "https://rpc.onyx.testnets.gno.land:443";
+export const DEFAULT_REMOTE = "https://rpc.gno.land:443";
 
 /** Options for writes. gasWanted and gasFee default to the values abigen read from @gas. */
 export interface TxOptions { maxDeposit?: number; gasWanted?: number | bigint; gasFee?: number }
@@ -153,6 +153,6 @@ export class SwapClient {
    * Access: anyone, called directly
    */
   payInvoice(invoiceID: string, token: string, maxIn: number | bigint, route: string, deadline: number | bigint, opts: TxOptions = {}) {
-    return this.write("PayInvoice", [invoiceID, token, maxIn, route, deadline], opts, 50000000);
+    return this.write("PayInvoice", [invoiceID, token, maxIn, route, deadline], opts, 200000000);
   }
 }

@@ -72,7 +72,7 @@ func (c *Client) RenderPage(path string) (string, error) {
 }
 
 // gas holds @gas tags from the source.
-var gas = map[string]int64{}
+var gas = map[string]int64{"PayInvoice": 200000000}
 
 // PayInvoice: PayInvoice pays an open invoice with token, an allowlisted grc20reg key. First approve this realm to spend maxIn. route is GnoSwap's "IN:OUT:FEE" (hops joined by *POOL*) and is ignored when paying with wugnot itself. At most maxIn is spent, the deadline is unix seconds, and anything left over goes back to the caller.
 // Access: anyone, called directly

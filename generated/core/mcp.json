@@ -1,7 +1,7 @@
 {
-  "chainId": "onyx-1",
-  "pkgPath": "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2",
-  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "chainId": "gnoland-1",
+  "pkgPath": "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v1",
+  "remote": "https://rpc.gno.land:443",
   "tools": [
     {
       "name": "core_AcceptLine",
@@ -1418,7 +1418,7 @@
     },
     {
       "name": "core_Pay",
-      "description": "Pay settles an invoice on-chain: exact amount, open, unexpired. Funds are forwarded to the issuer's active payee in the same transaction. Access: anyone; payable. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "Pay settles an invoice on-chain: exact amount, open, unexpired. Funds are forwarded to the issuer's active payee in the same transaction. Access: anyone. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1500,7 +1500,7 @@
     },
     {
       "name": "core_PayLevy",
-      "description": "PayLevy pays a levy on-chain. The funds are forwarded to the collector's active payee in the same transaction. The double-payment check runs before any transfer. Access: anyone; payable. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "PayLevy pays a levy on-chain. The funds are forwarded to the collector's active payee in the same transaction. The double-payment check runs before any transfer. Access: anyone. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1880,7 +1880,7 @@
     },
     {
       "name": "core_Refund",
-      "description": "Refund returns exactly the original on-chain amount to the payer. Issuer only, payable. Creates a refund receipt linked to the original. Receipts settled in wrapped GNOT are refunded in native GNOT, 1:1. Access: the receipt's issuer; payable. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "Refund returns exactly the original on-chain amount to the payer. Issuer only, payable. Creates a refund receipt linked to the original. Receipts settled in wrapped GNOT are refunded in native GNOT, 1:1. Access: the receipt's issuer. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2007,7 +2007,7 @@
     },
     {
       "name": "core_Repay",
-      "description": "Repay settles part or all of the balance, oldest advance first, and forwards the coins to the lender's payee. The receipt is \"late\" if any part pays an overdue advance. Access: the line's borrower; payable. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "Repay settles part or all of the balance, oldest advance first, and forwards the coins to the lender's payee. The receipt is \"late\" if any part pays an overdue advance. Access: the line's borrower. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {

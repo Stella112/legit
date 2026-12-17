@@ -1,7 +1,7 @@
 {
-  "chainId": "onyx-1",
+  "chainId": "gnoland-1",
   "pkgPath": "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/swap/v1",
-  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "remote": "https://rpc.gno.land:443",
   "tools": [
     {
       "name": "swap_PayInvoice",
@@ -46,7 +46,7 @@
       },
       "_gno": {
         "func": "PayInvoice",
-        "gas": 50000000,
+        "gas": 200000000,
         "params": [
           {
             "Name": "invoiceID",

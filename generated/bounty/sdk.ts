@@ -3,7 +3,7 @@ import { GnoJSONRPCProvider, type GnoWallet } from "@gnolang/gno-js-client";
 import { TransactionEndpoint } from "@gnolang/tm2-js-client";
 
 export const PKG_PATH = "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1";
-export const DEFAULT_REMOTE = "https://rpc.onyx.testnets.gno.land:443";
+export const DEFAULT_REMOTE = "https://rpc.gno.land:443";
 
 /** Options for writes. gasWanted and gasFee default to the values abigen read from @gas. */
 export interface TxOptions { maxDeposit?: number; gasWanted?: number | bigint; gasFee?: number }
@@ -175,7 +175,7 @@ export class BountyClient {
 
   /**
    * Fund adds the attached coins to the caller's pool and sets the reward per pack and the cap per batch.
-   * Access: maker; payable. Payable: pass funds in ugnot
+   * Access: maker. Payable: pass funds in ugnot
    */
   fund(rewardUgnot: number | bigint, batchCapUgnot: number | bigint, opts: PayOptions = {}) {
     return this.write("Fund", [rewardUgnot, batchCapUgnot], opts, 50000000);

@@ -15,7 +15,7 @@ Access notes come from `@auth` and `@public` comments in the source, coins from 
 - Access: undocumented: read the source before relying on it
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/gnoland/wugnot.Allowance("<owner>","<spender>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/gnoland/wugnot.Allowance("<owner>","<spender>")' -remote https://rpc.gno.land:443
 ```
 
 ### BalanceOf
@@ -27,7 +27,7 @@ gnokey query vm/qeval -data 'gno.land/r/gnoland/wugnot.Allowance("<owner>","<spe
 - Access: undocumented: read the source before relying on it
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/gnoland/wugnot.BalanceOf("<owner>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/gnoland/wugnot.BalanceOf("<owner>")' -remote https://rpc.gno.land:443
 ```
 
 ### TotalSupply
@@ -39,7 +39,7 @@ gnokey query vm/qeval -data 'gno.land/r/gnoland/wugnot.BalanceOf("<owner>")' -re
 - Access: undocumented: read the source before relying on it
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/gnoland/wugnot.TotalSupply()' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/gnoland/wugnot.TotalSupply()' -remote https://rpc.gno.land:443
 ```
 
 ## Writes (need a signer)
@@ -54,7 +54,7 @@ gnokey query vm/qeval -data 'gno.land/r/gnoland/wugnot.TotalSupply()' -remote ht
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/gnoland/wugnot -func Approve -args '<spender>' -args '<amount>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### Deposit
@@ -67,7 +67,7 @@ gnokey maketx call -pkgpath gno.land/r/gnoland/wugnot -func Approve -args '<spen
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/gnoland/wugnot -func Deposit \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### Transfer
@@ -80,7 +80,7 @@ gnokey maketx call -pkgpath gno.land/r/gnoland/wugnot -func Deposit \
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/gnoland/wugnot -func Transfer -args '<to>' -args '<amount>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### TransferFrom
@@ -93,7 +93,7 @@ gnokey maketx call -pkgpath gno.land/r/gnoland/wugnot -func Transfer -args '<to>
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/gnoland/wugnot -func TransferFrom -args '<from>' -args '<to>' -args '<amount>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### Withdraw
@@ -106,5 +106,5 @@ gnokey maketx call -pkgpath gno.land/r/gnoland/wugnot -func TransferFrom -args '
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/gnoland/wugnot -func Withdraw -args '<amount>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```

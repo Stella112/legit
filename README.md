@@ -4,10 +4,10 @@
 
 Legit is a commercial trust protocol on [Gno.land](https://gno.land). Its core is one shared record, the **verifiable receipt**: who issued what, for what, how it was settled, and with what proof. Product checks, market levies, payments, supplier credit, reviews and boards all write or read that receipt.
 
+- **Mainnet (gnoland-1): all seven packages are live** at [gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v1](https://gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v1). Every website wallet action ran there and was verified on chain: [docs/WALLET_EVIDENCE.md](docs/WALLET_EVIDENCE.md) (31 transactions).
 - Testnet (Onyx): [gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2). All seven packages are live there and passed GPAS.
-- Website with a pack checker and live dashboard: https://legit-wheat.vercel.app (also at https://stella112.github.io/legit/; reads live from the chain; source in [site/](site/))
-- Mainnet: not deployed yet
-- Demo video: not recorded yet
+- Website: https://legit-wheat.vercel.app, with a wallet-free pack checker, a live dashboard and [Use Legit](https://legit-wheat.vercel.app/app.html), which pays, sells, lends and reviews through the Adena wallet with a human-readable transaction preview of every action. Reads mainnet by default; `?net=onyx` shows the testnet demo. Source in [site/](site/).
+- Demo video: `legit-demo.mp4` (2:31), uploaded with the submission
 
 ## The problem
 
@@ -87,18 +87,19 @@ Security rules, each covered by a test against the real Gno runtime:
 
 Last updated 2026-12-15 UTC. Commands and outputs are in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 
-| Component | Implemented | Tested | Onyx testnet | Mainnet |
+| Component | Implemented | Tested | Onyx testnet | Mainnet (gnoland-1) |
 | --- | --- | --- | --- | --- |
-| codeproof | yes | yes | `v1` | planned |
-| legitscore | yes | yes | `v1` | planned |
-| registry | yes | yes | `v1` | planned |
-| core: receipts, goods, levies, payees, Legit Pay | yes | yes | `v2` (`v1` is an older build) | planned |
-| core: credit | yes | yes | `v2` | planned |
-| social | yes | yes | `v1` | planned |
-| bounty | yes | yes | `v1` | planned |
-| swap, paying with wrapped GNOT | yes | yes | `v1` | planned |
-| swap, GnoSwap route | yes | yes, one live payment on Onyx (GNS -> wrapped GNOT, receipt R10) | `v1` | planned |
-| abigen and its MCP server | yes | yes; SDKs and docs regenerated from the Onyx deployment | n/a | n/a |
+| codeproof | yes | yes | `v1` | `v1`, live |
+| legitscore | yes | yes | `v1` | `v1`, live |
+| registry | yes | yes | `v1` | `v1`, live |
+| core: receipts, goods, levies, payees, Legit Pay | yes | yes | `v2` (`v1` is an older build) | `v1`, live |
+| core: credit | yes | yes | `v2` | `v1`, live |
+| social | yes | yes | `v1` | `v1`, live |
+| bounty | yes | yes | `v1` | `v1`, live |
+| swap, paying with wrapped GNOT | yes | yes | `v1` | `v1`, live |
+| swap, GnoSwap route | yes | yes, one live payment on Onyx (GNS -> wrapped GNOT, receipt R10) | `v1` | `v1`, live (not yet exercised on mainnet) |
+| abigen and its MCP server | yes | yes; SDKs and docs regenerated from the mainnet deployment | n/a | n/a |
+| website wallet actions (Adena) | yes | yes, 12 actions and 6 blocked cases on mainnet ([evidence](docs/WALLET_EVIDENCE.md)) | n/a | live |
 | Telegram bot | yes | commands tested live; not run against Telegram yet | n/a | n/a |
 
 The whole demo flow ran on Onyx with `demo/seed.sh onyx` on 2026-12-15, including the GnoSwap payment. Sample pages:
@@ -142,7 +143,7 @@ cd tools/abigen && go test ./...                 # parser, decoders, generators,
 node --test tools/abigen/qeval.test.mjs          # TS and MCP decoders, MCP server end to end
 ```
 
-The SDKs in `generated/` come from the Onyx deployment. Onyx runs the older registry build and older doc comments, so some registry functions show as undocumented and swap's `PayInvoice` docs show the default gas there; the mainnet deploy carries the tags.
+The SDKs in `generated/` are generated from the mainnet deployment (`tools/generate.sh mainnet`): every Legit function carries its access tag, and swap's `PayInvoice` requests 200M gas.
 
 ## Run it
 

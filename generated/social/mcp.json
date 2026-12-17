@@ -1,7 +1,7 @@
 {
-  "chainId": "onyx-1",
+  "chainId": "gnoland-1",
   "pkgPath": "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1",
-  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "remote": "https://rpc.gno.land:443",
   "tools": [
     {
       "name": "social_Alert",

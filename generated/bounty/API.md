@@ -15,7 +15,7 @@ ClaimStatus returns pending, paid, rejected or UNKNOWN.
 - Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1.ClaimStatus("<id>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1.ClaimStatus("<id>")' -remote https://rpc.gno.land:443
 ```
 
 ### Pool
@@ -27,7 +27,7 @@ Pool returns "balance=N|reserved=N|reward=N|batchCap=N".
 - Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1.Pool("<maker>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1.Pool("<maker>")' -remote https://rpc.gno.land:443
 ```
 
 ## Writes (need a signer)
@@ -42,7 +42,7 @@ ApproveClaim pays a pending claim. Makers cannot approve: only a regulator can.
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1 -func ApproveClaim -args '<claimID>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### CommitClaim
@@ -55,7 +55,7 @@ CommitClaim records hex(sha256("legit/commit|" + code + "|" + caller + "|" + non
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1 -func CommitClaim -args '<commitHex>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### Fund
@@ -64,12 +64,12 @@ gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/
 
 Fund adds the attached coins to the caller's pool and sets the reward per pack and the cap per batch.
 
-- Access: maker; payable
+- Access: maker
 - Payable: send ugnot with the call
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1 -func Fund -args '<rewardUgnot>' -args '<batchCapUgnot>' -send '<amount>ugnot' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### RejectClaim
@@ -82,7 +82,7 @@ RejectClaim releases the reserved reward. The pack stays closed, because its cod
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1 -func RejectClaim -args '<claimID>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### RevealClaim
@@ -95,7 +95,7 @@ RevealClaim opens a commitment at least one block later and reserves the reward.
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1 -func RevealClaim -args '<batchID>' -args '<index>' -args '<code>' -args '<nonce>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### Withdraw
@@ -108,5 +108,5 @@ Withdraw returns unreserved funds once 7 days have passed since the last funding
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1 -func Withdraw -args '<amountUgnot>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```

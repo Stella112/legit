@@ -1,7 +1,7 @@
 {
-  "chainId": "onyx-1",
+  "chainId": "gnoland-1",
   "pkgPath": "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/bounty/v1",
-  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "remote": "https://rpc.gno.land:443",
   "tools": [
     {
       "name": "bounty_ApproveClaim",
@@ -111,7 +111,7 @@
     },
     {
       "name": "bounty_Fund",
-      "description": "Fund adds the attached coins to the caller's pool and sets the reward per pack and the cap per batch. Access: maker; payable. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "Fund adds the attached coins to the caller's pool and sets the reward per pack and the cap per batch. Access: maker. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {

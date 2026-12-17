@@ -10,24 +10,24 @@ Access notes come from `@auth` and `@public` comments in the source, coins from 
 
 `Admin() → address`
 
-(no description in source)
+Admin returns the registry admin.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.Admin()' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.Admin()' -remote https://rpc.gno.land:443
 ```
 
 ### IntegratorAllowed
 
 `IntegratorAllowed(pkgPath string, fn string) → bool`
 
-(no description in source)
+IntegratorAllowed reports whether a realm may call the given write function.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IntegratorAllowed("<pkgPath>","<fn>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IntegratorAllowed("<pkgPath>","<fn>")' -remote https://rpc.gno.land:443
 ```
 
 ### IsActiveActor
@@ -36,10 +36,10 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 IsActiveActor: any active issuer, or active outlet/collector under an active issuer.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IsActiveActor("<addr>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IsActiveActor("<addr>")' -remote https://rpc.gno.land:443
 ```
 
 ### IsActiveIssuer
@@ -48,10 +48,10 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 IsActiveIssuer reports whether addr is any active issuer.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IsActiveIssuer("<addr>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IsActiveIssuer("<addr>")' -remote https://rpc.gno.land:443
 ```
 
 ### IsCollector
@@ -60,10 +60,10 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 IsCollector reports whether addr is an active collector in the zone whose issuer is active.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IsCollector("<addr>","<zone>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IsCollector("<addr>","<zone>")' -remote https://rpc.gno.land:443
 ```
 
 ### IsIssuer
@@ -72,10 +72,10 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 IsIssuer reports whether addr is an active issuer of the given kind.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IsIssuer("<addr>","<kind>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IsIssuer("<addr>","<kind>")' -remote https://rpc.gno.land:443
 ```
 
 ### IsOutlet
@@ -84,10 +84,10 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 IsOutlet reports whether addr is an active outlet (kind outlet) whose issuer is active.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IsOutlet("<addr>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IsOutlet("<addr>")' -remote https://rpc.gno.land:443
 ```
 
 ### IssuerKind
@@ -96,10 +96,10 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 IssuerKind returns the kind of an issuer ("" if unknown).
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IssuerKind("<addr>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IssuerKind("<addr>")' -remote https://rpc.gno.land:443
 ```
 
 ### IssuerOf
@@ -108,10 +108,10 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 IssuerOf returns the issuer of an outlet/collector, or addr itself when addr is an issuer.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IssuerOf("<addr>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IssuerOf("<addr>")' -remote https://rpc.gno.land:443
 ```
 
 ### IssuerZone
@@ -120,10 +120,10 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 IssuerZone returns the zone of an issuer.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IssuerZone("<addr>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.IssuerZone("<addr>")' -remote https://rpc.gno.land:443
 ```
 
 ### NameOf
@@ -132,22 +132,22 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 NameOf returns the display name of an issuer or outlet.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.NameOf("<addr>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.NameOf("<addr>")' -remote https://rpc.gno.land:443
 ```
 
 ### TokenAllowed
 
 `TokenAllowed(tokenPath string) → bool`
 
-(no description in source)
+TokenAllowed reports whether a token is allowlisted for swaps.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.TokenAllowed("<tokenPath>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.TokenAllowed("<tokenPath>")' -remote https://rpc.gno.land:443
 ```
 
 ### ZoneOf
@@ -156,10 +156,10 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 ZoneOf returns the zone of an outlet or issuer.
 
-- Access: undocumented: read the source before relying on it
+- Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.ZoneOf("<addr>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1.ZoneOf("<addr>")' -remote https://rpc.gno.land:443
 ```
 
 ## Writes (need a signer)
@@ -170,11 +170,11 @@ gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m
 
 AddIssuer registers an issuer. Admin only.
 
-- Access: undocumented: read the source before relying on it
+- Access: admin
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1 -func AddIssuer -args '<addr>' -args '<name>' -args '<kind>' -args '<zone>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### AddOutlet
@@ -183,11 +183,11 @@ gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/
 
 AddOutlet registers an outlet or collector under the calling issuer. Collectors may only be added by an active office issuer and inherit its zone. Outlets may be added by any other active issuer except providers.
 
-- Access: undocumented: read the source before relying on it
+- Access: active issuer, except providers; only offices add collectors
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1 -func AddOutlet -args '<addr>' -args '<name>' -args '<zone>' -args '<kind>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### AllowIntegrator
@@ -196,50 +196,50 @@ gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/
 
 AllowIntegrator lets a deployed realm call the listed write functions of other Legit realms. Admin only.
 
-- Access: undocumented: read the source before relying on it
+- Access: admin
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1 -func AllowIntegrator -args '<pkgPath>' -args '<funcsCSV>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### AllowToken
 
 `AllowToken(tokenPath string, symbol string)`
 
-(no description in source)
+AllowToken allowlists a grc20reg token key for swaps.
 
-- Access: undocumented: read the source before relying on it
+- Access: admin
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1 -func AllowToken -args '<tokenPath>' -args '<symbol>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### RevokeIntegrator
 
 `RevokeIntegrator(pkgPath string)`
 
-(no description in source)
+RevokeIntegrator removes a realm from the write allowlist.
 
-- Access: undocumented: read the source before relying on it
+- Access: admin
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1 -func RevokeIntegrator -args '<pkgPath>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### RevokeToken
 
 `RevokeToken(tokenPath string)`
 
-(no description in source)
+RevokeToken stops a token from being used in swaps.
 
-- Access: undocumented: read the source before relying on it
+- Access: admin
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1 -func RevokeToken -args '<tokenPath>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### SetIssuerActive
@@ -248,11 +248,11 @@ gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/
 
 SetIssuerActive revokes (false) or restores (true) an issuer. Admin only.
 
-- Access: undocumented: read the source before relying on it
+- Access: admin
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1 -func SetIssuerActive -args '<addr>' -args '<active>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### SetOutletActive
@@ -261,11 +261,11 @@ gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/
 
 SetOutletActive can be called by the outlet's own issuer or the admin.
 
-- Access: undocumented: read the source before relying on it
+- Access: the outlet's issuer, or admin
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1 -func SetOutletActive -args '<addr>' -args '<active>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### TransferAdmin
@@ -274,9 +274,9 @@ gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/
 
 TransferAdmin hands admin to newAdmin. Admin only.
 
-- Access: undocumented: read the source before relying on it
+- Access: admin
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1 -func TransferAdmin -args '<newAdmin>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```

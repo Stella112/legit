@@ -93,3 +93,13 @@
   - swap/v1 XWWA0GBXUlwlOp17nEWkh3h7FdrO3p+e99GC1egLVxE= height 2348617 gas 7038843
 - Mainnet uses an inert code-submission policy: vm/qpkgmeta_json shows all 7 "inert, waiting for a package approver"; storage deposits are charged at enable time (balance 48.35 GNOT after fees). gpas.gno.land 13:28 UTC: codeproof, legitscore, registry passed (enabling 14:21-14:22 UTC); core, social, bounty, swap in review queue.
 - Website wallet actions (site/app.html, wallet.js): Adena API checked against docs.adena.app (AddEstablish, GetAccount, GetNetwork, SwitchNetwork, DoContract, On). Local test on Onyx: live previews for invoice, levy, review and repay; known-invalid calls blocked (paid invoice, unauthorised collector, zero repayment, wrong payer); full sign/confirm/receipt path checked with a mock wallet returning the real tx lgiBIPj0… (confirmed at 1879958, receipt R10 shown). No console errors, no overflow at 375px.
+
+## 2026-12-17 mainnet enablement, wallet evidence, mainnet SDKs
+
+- Enablement (vm/qpkgmeta_json): codeproof, legitscore, registry live by 14:29 UTC (deposit 5.27 GNOT); core live 15:23 UTC (deposit about 14.9 GNOT); social, bounty, swap live by 20:23 UTC.
+- Owner ran demo/mainnet-test-setup.sh (6 GNOT to five test keys, three sample issuers) and demo/mainnet-test-topup.sh (5 GNOT). Hashes in docs/WALLET_EVIDENCE.md.
+- Mainnet wallet run through https://legit-wheat.vercel.app/app.html?net=mainnet with a scripted stand-in for Adena's documented API (throwaway role keys; keys never in the page): 12 actions confirmed (bind payee x2, create invoice I1, pay invoice R1, pay levy R2, record sale SOLD/R3, open line L1, accept, advance R4, repay R5, review receipt, review pack), 6 invalid cases blocked before signing, 4 direct setup calls, 2 test-key transfers. All 31 hashes read back from rpc.gno.land /tx: success.
+- Storage deposits on fresh realms: first levy approval and first sale failed with `lockStorageDeposit failed … insufficient coins` until top-up; first review locked about 0.9 GNOT.
+- Fixed during the Onyx run: preview now blocks self-dealing reviews (core.SelfDealing), found when the chain refused one (commit a80bd6f).
+- Website reads mainnet by default (chain.js DEFAULT_NET), sample pack LGT-MAIN-01 #0 (code public via the review), live receipt R1. Local test: home and dashboard load mainnet data, no console errors.
+- tools/generate.sh mainnet: SDKs and API docs from the mainnet deployment; no undocumented functions; swap PayInvoice gas 200000000. Go SDKs go vet exit 0 inside the gno module; bot tsc clean, 9/9; abigen node tests 4/4.

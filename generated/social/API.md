@@ -15,7 +15,7 @@ Score is the full Legit score, including reviews.
 - Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1.Score("<subject>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1.Score("<subject>")' -remote https://rpc.gno.land:443
 ```
 
 ### Summary
@@ -27,7 +27,7 @@ Summary returns "score=NN|reviews=N|average=N.N".
 - Access: anyone
 
 ```sh
-gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1.Summary("<subject>")' -remote https://rpc.onyx.testnets.gno.land:443
+gnokey query vm/qeval -data 'gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1.Summary("<subject>")' -remote https://rpc.gno.land:443
 ```
 
 ## Writes (need a signer)
@@ -42,7 +42,7 @@ Alert publishes a batch notice. Recalls and clones also alert automatically.
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1 -func Alert -args '<batchID>' -args '<text>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### Post
@@ -55,7 +55,7 @@ Post writes to a market board. The caller needs a receipt from that zone in the 
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1 -func Post -args '<zone>' -args '<text>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### ReportCollector
@@ -68,7 +68,7 @@ ReportCollector reports a registered collector from any address, unlocked by a c
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1 -func ReportCollector -args '<zone>' -args '<collectorAddr>' -args '<receiptID>' -args '<code>' -args '<text>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### ReviewAttested
@@ -81,7 +81,7 @@ ReviewAttested reviews the issuer of a cash receipt, unlocked by the receipt cod
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1 -func ReviewAttested -args '<receiptID>' -args '<code>' -args '<stars>' -args '<text>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### ReviewPack
@@ -94,7 +94,7 @@ ReviewPack reviews the outlet that sold a pack, unlocked once by the pack's secr
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1 -func ReviewPack -args '<batchID>' -args '<index>' -args '<code>' -args '<stars>' -args '<text>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```
 
 ### ReviewReceipt
@@ -107,5 +107,5 @@ ReviewReceipt reviews the issuer of an on-chain receipt. Once per payment: a cor
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/social/v1 -func ReviewReceipt -args '<receiptID>' -args '<stars>' -args '<text>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```

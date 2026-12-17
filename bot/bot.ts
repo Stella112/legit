@@ -14,7 +14,7 @@ if (!token) {
   console.error("Set TELEGRAM_BOT_TOKEN (from @BotFather) in the environment.");
   process.exit(1);
 }
-const deps: Deps = { core: await CoreClient.create(), registry: await RegistryClient.create(), web: process.env.GNOWEB ?? "https://latest.testnets.gno.land" };
+const deps: Deps = { core: await CoreClient.create(), registry: await RegistryClient.create(), web: process.env.GNOWEB ?? "https://gno.land" };
 const allow = limiter(20);
 
 const STORE = new URL("subscribers.json", import.meta.url);

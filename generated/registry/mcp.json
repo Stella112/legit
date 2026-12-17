@@ -1,11 +1,11 @@
 {
-  "chainId": "onyx-1",
+  "chainId": "gnoland-1",
   "pkgPath": "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1",
-  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "remote": "https://rpc.gno.land:443",
   "tools": [
     {
       "name": "registry_AddIssuer",
-      "description": "AddIssuer registers an issuer. Admin only. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "AddIssuer registers an issuer. Admin only. Access: admin. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -66,7 +66,7 @@
     },
     {
       "name": "registry_AddOutlet",
-      "description": "AddOutlet registers an outlet or collector under the calling issuer. Collectors may only be added by an active office issuer and inherit its zone. Outlets may be added by any other active issuer except providers. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "AddOutlet registers an outlet or collector under the calling issuer. Collectors may only be added by an active office issuer and inherit its zone. Outlets may be added by any other active issuer except providers. Access: active issuer, except providers; only offices add collectors. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -127,7 +127,7 @@
     },
     {
       "name": "registry_Admin",
-      "description": "(no description in source) Access: undocumented: read the source before relying on it.",
+      "description": "Admin returns the registry admin. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -153,7 +153,7 @@
     },
     {
       "name": "registry_AllowIntegrator",
-      "description": "AllowIntegrator lets a deployed realm call the listed write functions of other Legit realms. Admin only. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "AllowIntegrator lets a deployed realm call the listed write functions of other Legit realms. Admin only. Access: admin. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -196,7 +196,7 @@
     },
     {
       "name": "registry_AllowToken",
-      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "AllowToken allowlists a grc20reg token key for swaps. Access: admin. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -239,7 +239,7 @@
     },
     {
       "name": "registry_IntegratorAllowed",
-      "description": "(no description in source) Access: undocumented: read the source before relying on it.",
+      "description": "IntegratorAllowed reports whether a realm may call the given write function. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -286,7 +286,7 @@
     },
     {
       "name": "registry_IsActiveActor",
-      "description": "IsActiveActor: any active issuer, or active outlet/collector under an active issuer. Access: undocumented: read the source before relying on it.",
+      "description": "IsActiveActor: any active issuer, or active outlet/collector under an active issuer. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -324,7 +324,7 @@
     },
     {
       "name": "registry_IsActiveIssuer",
-      "description": "IsActiveIssuer reports whether addr is any active issuer. Access: undocumented: read the source before relying on it.",
+      "description": "IsActiveIssuer reports whether addr is any active issuer. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -362,7 +362,7 @@
     },
     {
       "name": "registry_IsCollector",
-      "description": "IsCollector reports whether addr is an active collector in the zone whose issuer is active. Access: undocumented: read the source before relying on it.",
+      "description": "IsCollector reports whether addr is an active collector in the zone whose issuer is active. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -409,7 +409,7 @@
     },
     {
       "name": "registry_IsIssuer",
-      "description": "IsIssuer reports whether addr is an active issuer of the given kind. Access: undocumented: read the source before relying on it.",
+      "description": "IsIssuer reports whether addr is an active issuer of the given kind. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -456,7 +456,7 @@
     },
     {
       "name": "registry_IsOutlet",
-      "description": "IsOutlet reports whether addr is an active outlet (kind outlet) whose issuer is active. Access: undocumented: read the source before relying on it.",
+      "description": "IsOutlet reports whether addr is an active outlet (kind outlet) whose issuer is active. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -494,7 +494,7 @@
     },
     {
       "name": "registry_IssuerKind",
-      "description": "IssuerKind returns the kind of an issuer (\"\" if unknown). Access: undocumented: read the source before relying on it.",
+      "description": "IssuerKind returns the kind of an issuer (\"\" if unknown). Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -532,7 +532,7 @@
     },
     {
       "name": "registry_IssuerOf",
-      "description": "IssuerOf returns the issuer of an outlet/collector, or addr itself when addr is an issuer. Access: undocumented: read the source before relying on it.",
+      "description": "IssuerOf returns the issuer of an outlet/collector, or addr itself when addr is an issuer. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -570,7 +570,7 @@
     },
     {
       "name": "registry_IssuerZone",
-      "description": "IssuerZone returns the zone of an issuer. Access: undocumented: read the source before relying on it.",
+      "description": "IssuerZone returns the zone of an issuer. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -608,7 +608,7 @@
     },
     {
       "name": "registry_NameOf",
-      "description": "NameOf returns the display name of an issuer or outlet. Access: undocumented: read the source before relying on it.",
+      "description": "NameOf returns the display name of an issuer or outlet. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -646,7 +646,7 @@
     },
     {
       "name": "registry_RevokeIntegrator",
-      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "RevokeIntegrator removes a realm from the write allowlist. Access: admin. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -680,7 +680,7 @@
     },
     {
       "name": "registry_RevokeToken",
-      "description": "(no description in source) Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "RevokeToken stops a token from being used in swaps. Access: admin. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -714,7 +714,7 @@
     },
     {
       "name": "registry_SetIssuerActive",
-      "description": "SetIssuerActive revokes (false) or restores (true) an issuer. Admin only. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "SetIssuerActive revokes (false) or restores (true) an issuer. Admin only. Access: admin. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -757,7 +757,7 @@
     },
     {
       "name": "registry_SetOutletActive",
-      "description": "SetOutletActive can be called by the outlet's own issuer or the admin. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "SetOutletActive can be called by the outlet's own issuer or the admin. Access: the outlet's issuer, or admin. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -800,7 +800,7 @@
     },
     {
       "name": "registry_TokenAllowed",
-      "description": "(no description in source) Access: undocumented: read the source before relying on it.",
+      "description": "TokenAllowed reports whether a token is allowlisted for swaps. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -838,7 +838,7 @@
     },
     {
       "name": "registry_TransferAdmin",
-      "description": "TransferAdmin hands admin to newAdmin. Admin only. Access: undocumented: read the source before relying on it. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
+      "description": "TransferAdmin hands admin to newAdmin. Admin only. Access: admin. WRITE: changes chain state and must be signed by a person. This tool only prepares the transaction.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -872,7 +872,7 @@
     },
     {
       "name": "registry_ZoneOf",
-      "description": "ZoneOf returns the zone of an outlet or issuer. Access: undocumented: read the source before relying on it.",
+      "description": "ZoneOf returns the zone of an outlet or issuer. Access: anyone.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {

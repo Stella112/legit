@@ -3,7 +3,7 @@ import { GnoJSONRPCProvider, type GnoWallet } from "@gnolang/gno-js-client";
 import { TransactionEndpoint } from "@gnolang/tm2-js-client";
 
 export const PKG_PATH = "gno.land/r/gnoland/wugnot";
-export const DEFAULT_REMOTE = "https://rpc.onyx.testnets.gno.land:443";
+export const DEFAULT_REMOTE = "https://rpc.gno.land:443";
 
 /** Options for writes. gasWanted and gasFee default to the values abigen read from @gas. */
 export interface TxOptions { maxDeposit?: number; gasWanted?: number | bigint; gasFee?: number }

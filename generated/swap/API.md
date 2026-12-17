@@ -15,8 +15,9 @@ Access notes come from `@auth` and `@public` comments in the source, coins from 
 PayInvoice pays an open invoice with token, an allowlisted grc20reg key. First approve this realm to spend maxIn. route is GnoSwap's "IN:OUT:FEE" (hops joined by *POOL*) and is ignored when paying with wugnot itself. At most maxIn is spent, the deadline is unix seconds, and anything left over goes back to the caller.
 
 - Access: anyone, called directly
+- Gas: 200000000 (from `@gas`)
 
 ```sh
 gnokey maketx call -pkgpath gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/swap/v1 -func PayInvoice -args '<invoiceID>' -args '<token>' -args '<maxIn>' -args '<route>' -args '<deadline>' \
-  -gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 200000ugnot -gas-wanted 200000000 -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <key>
 ```

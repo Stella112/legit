@@ -1,7 +1,7 @@
 {
-  "chainId": "onyx-1",
+  "chainId": "gnoland-1",
   "pkgPath": "gno.land/r/gnoland/wugnot",
-  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "remote": "https://rpc.gno.land:443",
   "tools": [
     {
       "name": "wugnot_Allowance",

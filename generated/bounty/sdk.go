@@ -106,7 +106,7 @@ func (c *Client) CommitClaim(cfg gnoclient.BaseTxCfg, caller crypto.Address, sen
 }
 
 // Fund: Fund adds the attached coins to the caller's pool and sets the reward per pack and the cap per batch.
-// Access: maker; payable. Payable: attach coins in send
+// Access: maker. Payable: attach coins in send
 func (c *Client) Fund(cfg gnoclient.BaseTxCfg, caller crypto.Address, send std.Coins, rewardUgnot int64, batchCapUgnot int64) (*ctypes.ResultBroadcastTxCommit, error) {
 	return c.write(cfg, caller, send, "Fund", rewardUgnot, batchCapUgnot)
 }

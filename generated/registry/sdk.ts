@@ -3,7 +3,7 @@ import { GnoJSONRPCProvider, type GnoWallet } from "@gnolang/gno-js-client";
 import { TransactionEndpoint } from "@gnolang/tm2-js-client";
 
 export const PKG_PATH = "gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/registry/v1";
-export const DEFAULT_REMOTE = "https://rpc.onyx.testnets.gno.land:443";
+export const DEFAULT_REMOTE = "https://rpc.gno.land:443";
 
 /** Options for writes. gasWanted and gasFee default to the values abigen read from @gas. */
 export interface TxOptions { maxDeposit?: number; gasWanted?: number | bigint; gasFee?: number }
@@ -150,7 +150,7 @@ export class RegistryClient {
 
   /**
    * AddIssuer registers an issuer. Admin only.
-   * Access: undocumented: read the source before relying on it
+   * Access: admin
    */
   addIssuer(addr: string, name: string, kind: string, zone: string, opts: TxOptions = {}) {
     return this.write("AddIssuer", [addr, name, kind, zone], opts, 50000000);
@@ -158,15 +158,15 @@ export class RegistryClient {
 
   /**
    * AddOutlet registers an outlet or collector under the calling issuer. Collectors may only be added by an active office issuer and inherit its zone. Outlets may be added by any other active issuer except providers.
-   * Access: undocumented: read the source before relying on it
+   * Access: active issuer, except providers; only offices add collectors
    */
   addOutlet(addr: string, name: string, zone: string, kind: string, opts: TxOptions = {}) {
     return this.write("AddOutlet", [addr, name, zone, kind], opts, 50000000);
   }
 
   /**
-   * (no description in source)
-   * Access: undocumented: read the source before relying on it
+   * Admin returns the registry admin.
+   * Access: anyone
    */
   async admin(): Promise<string> {
     const r = await this.read("Admin", []);
@@ -175,23 +175,23 @@ export class RegistryClient {
 
   /**
    * AllowIntegrator lets a deployed realm call the listed write functions of other Legit realms. Admin only.
-   * Access: undocumented: read the source before relying on it
+   * Access: admin
    */
   allowIntegrator(pkgPath: string, funcsCSV: string, opts: TxOptions = {}) {
     return this.write("AllowIntegrator", [pkgPath, funcsCSV], opts, 50000000);
   }
 
   /**
-   * (no description in source)
-   * Access: undocumented: read the source before relying on it
+   * AllowToken allowlists a grc20reg token key for swaps.
+   * Access: admin
    */
   allowToken(tokenPath: string, symbol: string, opts: TxOptions = {}) {
     return this.write("AllowToken", [tokenPath, symbol], opts, 50000000);
   }
 
   /**
-   * (no description in source)
-   * Access: undocumented: read the source before relying on it
+   * IntegratorAllowed reports whether a realm may call the given write function.
+   * Access: anyone
    */
   async integratorAllowed(pkgPath: string, fn: string): Promise<boolean> {
     const r = await this.read("IntegratorAllowed", [pkgPath, fn]);
@@ -200,7 +200,7 @@ export class RegistryClient {
 
   /**
    * IsActiveActor: any active issuer, or active outlet/collector under an active issuer.
-   * Access: undocumented: read the source before relying on it
+   * Access: anyone
    */
   async isActiveActor(addr: string): Promise<boolean> {
     const r = await this.read("IsActiveActor", [addr]);
@@ -209,7 +209,7 @@ export class RegistryClient {
 
   /**
    * IsActiveIssuer reports whether addr is any active issuer.
-   * Access: undocumented: read the source before relying on it
+   * Access: anyone
    */
   async isActiveIssuer(addr: string): Promise<boolean> {
     const r = await this.read("IsActiveIssuer", [addr]);
@@ -218,7 +218,7 @@ export class RegistryClient {
 
   /**
    * IsCollector reports whether addr is an active collector in the zone whose issuer is active.
-   * Access: undocumented: read the source before relying on it
+   * Access: anyone
    */
   async isCollector(addr: string, zone: string): Promise<boolean> {
     const r = await this.read("IsCollector", [addr, zone]);
@@ -227,7 +227,7 @@ export class RegistryClient {
 
   /**
    * IsIssuer reports whether addr is an active issuer of the given kind.
-   * Access: undocumented: read the source before relying on it
+   * Access: anyone
    */
   async isIssuer(addr: string, kind: string): Promise<boolean> {
     const r = await this.read("IsIssuer", [addr, kind]);
@@ -236,7 +236,7 @@ export class RegistryClient {
 
   /**
    * IsOutlet reports whether addr is an active outlet (kind outlet) whose issuer is active.
-   * Access: undocumented: read the source before relying on it
+   * Access: anyone
    */
   async isOutlet(addr: string): Promise<boolean> {
     const r = await this.read("IsOutlet", [addr]);
@@ -245,7 +245,7 @@ export class RegistryClient {
 
   /**
    * IssuerKind returns the kind of an issuer ("" if unknown).
-   * Access: undocumented: read the source before relying on it
+   * Access: anyone
    */
   async issuerKind(addr: string): Promise<string> {
     const r = await this.read("IssuerKind", [addr]);
@@ -254,7 +254,7 @@ export class RegistryClient {
 
   /**
    * IssuerOf returns the issuer of an outlet/collector, or addr itself when addr is an issuer.
-   * Access: undocumented: read the source before relying on it
+   * Access: anyone
    */
   async issuerOf(addr: string): Promise<string> {
     const r = await this.read("IssuerOf", [addr]);
@@ -263,7 +263,7 @@ export class RegistryClient {
 
   /**
    * IssuerZone returns the zone of an issuer.
-   * Access: undocumented: read the source before relying on it
+   * Access: anyone
    */
   async issuerZone(addr: string): Promise<string> {
     const r = await this.read("IssuerZone", [addr]);
@@ -272,7 +272,7 @@ export class RegistryClient {
 
   /**
    * NameOf returns the display name of an issuer or outlet.
-   * Access: undocumented: read the source before relying on it
+   * Access: anyone
    */
   async nameOf(addr: string): Promise<string> {
     const r = await this.read("NameOf", [addr]);
@@ -280,16 +280,16 @@ export class RegistryClient {
   }
 
   /**
-   * (no description in source)
-   * Access: undocumented: read the source before relying on it
+   * RevokeIntegrator removes a realm from the write allowlist.
+   * Access: admin
    */
   revokeIntegrator(pkgPath: string, opts: TxOptions = {}) {
     return this.write("RevokeIntegrator", [pkgPath], opts, 50000000);
   }
 
   /**
-   * (no description in source)
-   * Access: undocumented: read the source before relying on it
+   * RevokeToken stops a token from being used in swaps.
+   * Access: admin
    */
   revokeToken(tokenPath: string, opts: TxOptions = {}) {
     return this.write("RevokeToken", [tokenPath], opts, 50000000);
@@ -297,7 +297,7 @@ export class RegistryClient {
 
   /**
    * SetIssuerActive revokes (false) or restores (true) an issuer. Admin only.
-   * Access: undocumented: read the source before relying on it
+   * Access: admin
    */
   setIssuerActive(addr: string, active: boolean, opts: TxOptions = {}) {
     return this.write("SetIssuerActive", [addr, active], opts, 50000000);
@@ -305,15 +305,15 @@ export class RegistryClient {
 
   /**
    * SetOutletActive can be called by the outlet's own issuer or the admin.
-   * Access: undocumented: read the source before relying on it
+   * Access: the outlet's issuer, or admin
    */
   setOutletActive(addr: string, active: boolean, opts: TxOptions = {}) {
     return this.write("SetOutletActive", [addr, active], opts, 50000000);
   }
 
   /**
-   * (no description in source)
-   * Access: undocumented: read the source before relying on it
+   * TokenAllowed reports whether a token is allowlisted for swaps.
+   * Access: anyone
    */
   async tokenAllowed(tokenPath: string): Promise<boolean> {
     const r = await this.read("TokenAllowed", [tokenPath]);
@@ -322,7 +322,7 @@ export class RegistryClient {
 
   /**
    * TransferAdmin hands admin to newAdmin. Admin only.
-   * Access: undocumented: read the source before relying on it
+   * Access: admin
    */
   transferAdmin(newAdmin: string, opts: TxOptions = {}) {
     return this.write("TransferAdmin", [newAdmin], opts, 50000000);
@@ -330,7 +330,7 @@ export class RegistryClient {
 
   /**
    * ZoneOf returns the zone of an outlet or issuer.
-   * Access: undocumented: read the source before relying on it
+   * Access: anyone
    */
   async zoneOf(addr: string): Promise<string> {
     const r = await this.read("ZoneOf", [addr]);
