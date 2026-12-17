@@ -331,12 +331,14 @@ const ACTIONS = {
     if (!/^R\d+$/.test(id)) return { error: "A receipt id looks like R10." };
     const rc = await getStruct("core", "GetReceipt", "Receipt", id);
     if (!rc) return { error: `There is no receipt ${id} on ${net.label}.` };
-    const name = await str("registry", "NameOf", rc.Issuer);
+    const [name, selfDeal] = await Promise.all([str("registry", "NameOf", rc.Issuer), bool("core", "SelfDealing", W.address || rc.Issuer, rc.Issuer)]);
     return {
       title: `Review ${name || rc.Issuer}`,
       rows: [["Receipt", `${id} · ${rc.Kind} · ${gnot(rc.Amount)}`], ["Reviewing", `${name || "unknown"} (${rc.Issuer})`], ["Rating", "★".repeat(stars) + "☆".repeat(5 - stars)], ["Text", text],
         ["Public", "your rating and text, linked to this receipt"]],
       checks: [...walletChecks(0), check(rc.PayerAddr === W.address, "You are this receipt's on-chain payer"), check(rc.Status === "valid", `Receipt is valid (status: ${rc.Status})`),
+        check(["invoice", "levy", "correction"].includes(rc.Kind), `This kind of receipt can be reviewed (${rc.Kind})`),
+        check(!selfDeal, "You are not reviewing yourself or a seller under the same issuer (self-dealing is refused)"),
         check(stars >= 1 && stars <= 5, "Rating is 1 to 5 stars"), check(printable(text, 280), "Text is 1 to 280 printable characters")],
       call: { realm: "social", func: "ReviewReceipt", args: [id, stars, text], send: 0 },
       after: async () => id, afterLabel: "reviewed",
@@ -347,13 +349,14 @@ const ACTIONS = {
     if (!m) return { error: "Paste the pack's QR text. It starts with LEGIT:" };
     const [, batch, idx, h] = m; const index = Number(idx);
     const [soldHash, seller] = await Promise.all([str("core", "SoldCodeHash", batch, index), str("core", "SoldBy", batch, index)]);
-    const sellerName = seller ? await str("registry", "NameOf", seller) : "";
+    const [sellerName, selfDeal] = seller ? await Promise.all([str("registry", "NameOf", seller), bool("core", "SelfDealing", W.address || seller, seller)]) : ["", false];
     return {
       title: `Review the outlet that sold ${batch} #${index}`,
       rows: [["Outlet", `${sellerName || "unknown"} (${seller || "not sold"})`], ["Rating", "★".repeat(stars) + "☆".repeat(5 - stars)], ["Text", text],
         ["Public page shows", "the outlet and your rating, never the medicine or batch"], ["Note", "this transaction contains the pack's code, and spends it: each pack can be reviewed once"]],
       checks: [...walletChecks(0), check(code && (await sha256Hex(code)) === h, "The scratched code matches the QR"), check(soldHash, "An outlet recorded the sale of this pack"),
-        check(soldHash === h, "The code is the one that was sold"), check(stars >= 1 && stars <= 5, "Rating is 1 to 5 stars"), check(printable(text, 280), "Text is 1 to 280 printable characters")],
+        check(soldHash === h, "The code is the one that was sold"),
+        check(!selfDeal, "You are not reviewing your own outlet or one under the same issuer (self-dealing is refused)"), check(stars >= 1 && stars <= 5, "Rating is 1 to 5 stars"), check(printable(text, 280), "Text is 1 to 280 printable characters")],
       call: { realm: "social", func: "ReviewPack", args: [batch, index, code, stars, text], send: 0 },
       after: async () => "", afterLabel: "reviewed",
     };
