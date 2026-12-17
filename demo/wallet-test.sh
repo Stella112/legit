@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Sets up an Adena wallet to try every signed action on the website (Onyx testnet, sample data).
 # Run by the key owner on the machine with the keybase, after demo/seed.sh onyx:
-#   bash demo/wallet-test.sh <adena-address>            # fund, register, offer a line, open an invoice
-#   bash demo/wallet-test.sh <adena-address> advance    # after you accept the line in the website
+#   bash demo/wallet-test.sh <g1 address>   # fund 1 GNOT, register as outlet, offer a line, open an invoice,
+#                                           # then wait for the line to be accepted and advance 0.05 GNOT on it
 # Asks for the deployer password and the throwaway demo password used by seed.sh.
 # Prints every transaction. Prints no key material. It prints ONE sample pack's code, which
 # the website's pack-review test reveals on chain anyway.
@@ -37,19 +37,13 @@ tx() {
   if grep -q '^OK!' "$LOG"; then echo "  ok: $(grep '^TX HASH' "$LOG" | tr -s ' ')"; else grep -vE '^\s*$' "$LOG" | head -20; return 1; fi
 }
 fund() {
-  echo "  legit-deployer -> send 3 GNOT to $USER_ADDR"
-  printf '%s\n' "$PW_D" | gnokey maketx send -to "$USER_ADDR" -send 3000000ugnot -gas-fee 10000ugnot -gas-wanted 10000000 \
+  echo "  legit-deployer -> send 1 GNOT to $USER_ADDR"
+  printf '%s\n' "$PW_D" | gnokey maketx send -to "$USER_ADDR" -send 1000000ugnot -gas-fee 10000ugnot -gas-wanted 10000000 \
     -chainid $CHAIN -remote $R -home "$DKEYS" -insecure-password-stdin legit-deployer >"$LOG" 2>&1
   if grep -q '^OK!' "$LOG"; then echo "  ok: $(grep '^TX HASH' "$LOG" | tr -s ' ')"; else head -20 "$LOG"; return 1; fi
 }
 q() { gnokey query vm/qeval -data "$1" -remote $R 2>/dev/null | sed -n 's/^data: //p'; }
 
-if [ "${2:-}" = advance ]; then
-  LINE=$(cat "$WT/line")
-  step advance tx agro $CORE Advance "" "$LINE" 200000 "$(sha "legit/purpose|wallet test: 10 bags of fertiliser")"
-  echo; echo "Advanced 0.2 GNOT on $LINE. Now repay it from the website (Supplier credit > Repay)."
-  exit 0
-fi
 
 step fund     fund
 step outlet   tx maker $REG AddOutlet "" "$USER_ADDR" "Adena tester (sample)" oshodi outlet
@@ -74,5 +68,16 @@ if [ -n "$PACK" ]; then
   echo "      QR: $(awk -F, -v i="$PACK" '$1==i{print $5}' "$OUT/AMX-2412/qr.csv" | tr -d '\r')"
 fi
 echo "   8 Supplier credit > accept: $(cat "$WT/line")"
-echo "   then run: bash demo/wallet-test.sh $USER_ADDR advance"
-echo "   9 Supplier credit > repay:  $(cat "$WT/line")"
+echo "   9 Supplier credit > repay:  $(cat "$WT/line") (after the advance below)"
+echo
+LINE=$(cat "$WT/line")
+if [ ! -f "$WT/done/advance" ]; then
+  echo "Waiting up to 30 minutes for $LINE to be accepted, then advancing 0.05 GNOT (Ctrl+C to stop; re-run resumes)..."
+  for i in $(seq 1 180); do
+    q "$CORE.Line(\"$LINE\")" | grep -q '|active"' && break
+    sleep 10
+  done
+  q "$CORE.Line(\"$LINE\")" | grep -q '|active"' || { echo "Not accepted yet. Re-run this script after accepting $LINE."; exit 0; }
+fi
+step advance tx agro $CORE Advance "" "$LINE" 50000 "$(sha "legit/purpose|wallet test: 2 bags of fertiliser")"
+echo "Advanced 0.05 GNOT on $LINE. Repay it from the website (Supplier credit > Repay)."
