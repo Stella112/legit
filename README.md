@@ -11,12 +11,12 @@ Legit is a commercial trust protocol on [Gno.land](https://gno.land). Its core i
 
 ## The problem
 
-- **Fake medicine slips past today's checks.** Nigeria has used scratch codes on drug packs since 2010, but the codes sit in five separate private provider databases. In 2026 NAFDAC flagged fake Tavanic packs whose label named the wrong provider and which were relabelled from a batch that expired in July 2025. NAFDAC itself says the scheme was never fully implemented.
-- **Farm inputs are faked the same way.** Kenya's plant health agency warns that counterfeit seed can cost farmers up to half their harvest. One raid seized 34,780 fake packaging stickers.
-- **Market levies have no proof.** Lagos loses an estimated N82 billion a year to touts (ICIR, 2021). Traders pay two or three groups for the same levy, often with no receipt, and fake revenue agents issue fake demand notices.
+- **Fake medicine slips past today's checks.** Nigeria has used scratch codes on drug packs since 2010, but the codes sit in five separate private provider databases. In 2026 NAFDAC warned of falsified Tavanic 500mg tablets on the open market ([Public Alert No. 01/2026](https://nafdac.gov.ng/public-alert-no-01-2026-sale-of-falsified-tavanic-500mg-tablet-in-nigeria/)).
+- **Farm inputs are faked the same way.** Kenya's plant health agency warns that counterfeit seed can cost farmers up to half their harvest ([The Standard](https://www.standardmedia.co.ke/business/article/2001547918/farmers-risk-losing-half-their-harvest-agency-warns)). One raid seized 34,780 fake packaging stickers.
+- **Market levies have no proof.** Commercial bus drivers in Lagos pay an estimated N82 billion a year to agberos, informal levy collectors, with no record of the money reaching state accounts ([ICIR, 2021](https://www.icirnigeria.org/money-for-the-boys-how-agberos-pocket-billions-of-lagos-transport-revenue/)). Traders pay two or three groups for the same levy, often with no receipt, and fake revenue agents issue fake demand notices.
 - **Payments go to the wrong person.** Touts give out their own account numbers, and supplier payment details get swapped at the last minute.
 - **Small sellers can't prove they're good for credit.** Pharmacies and agro-dealers run on supplier credit, but their sales and repayment records are paper or private.
-- **Reviews can't be trusted.** Trustpilot removed 7.8 million fake reviews in 2025, 11% of everything submitted.
+- **Reviews can't be trusted.** Trustpilot removed 7.8 million fake reviews in 2025, 11% of everything submitted ([Trust Report 2026](https://business.trustpilot.com/blog/build-trusted-brand/trust-report-2026)).
 
 In each case nobody can check the record, because it is private, scattered or missing.
 
