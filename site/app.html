@@ -53,8 +53,8 @@
       <form data-action="payInvoice" autocomplete="off">
         <h2>Pay an invoice</h2>
         <p class="muted">The money goes straight to the seller's registered payee in the same transaction. Legit never holds it.</p>
-        <label for="f-inv">Invoice id</label>
-        <input id="f-inv" name="invoice" placeholder="I2" required spellcheck="false">
+        <label for="f-inv">Invoice id <span class="muted">(letter I + number, e.g. I1)</span></label>
+        <input id="f-inv" name="invoice" placeholder="I1" required spellcheck="false">
         <button class="btn btn-dark" type="submit">Preview</button>
       </form>
       <div class="preview" aria-live="polite"></div>
@@ -224,6 +224,6 @@
   </div>
 </footer>
 <script src="chain.js?v=5"></script>
-<script src="wallet.js?v=4"></script>
+<script src="wallet.js?v=5"></script>
 </body>
 </html>

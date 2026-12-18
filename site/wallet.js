@@ -217,8 +217,8 @@ function walletChecks(sendUgnot) {
 }
 const ACTIONS = {
   async payInvoice(f) {
-    const id = f.invoice.trim().toUpperCase();
-    if (!/^I\d+$/.test(id)) return { error: "An invoice id looks like I2." };
+    const raw = f.invoice.trim().toUpperCase(), id = /^\d+$/.test(raw) ? "I" + raw : raw;
+    if (!/^I\d+$/.test(id)) return { error: "An invoice id is the letter I and a number, e.g. I1. You can also type just the number." };
     const [inv, height] = await Promise.all([getStruct("core", "GetInvoice", "Invoice", id), chainHeight()]);
     if (!inv) return { error: `There is no invoice ${id} on ${net.label}.` };
     const [payee, active, name] = await Promise.all([str("core", "PayeeOf", inv.Issuer), bool("registry", "IsActiveActor", inv.Issuer), str("registry", "NameOf", inv.Issuer)]);
@@ -327,8 +327,8 @@ const ACTIONS = {
   async advance(f) { return lineAction(f, "advance"); },
   async repay(f) { return lineAction(f, "repay"); },
   async reviewReceipt(f) {
-    const id = f.receipt.trim().toUpperCase(), stars = Number(f.stars), text = f.text.trim();
-    if (!/^R\d+$/.test(id)) return { error: "A receipt id looks like R10." };
+    const raw = f.receipt.trim().toUpperCase(), id = /^\d+$/.test(raw) ? "R" + raw : raw, stars = Number(f.stars), text = f.text.trim();
+    if (!/^R\d+$/.test(id)) return { error: "A receipt id is the letter R and a number, e.g. R1. You can also type just the number." };
     const rc = await getStruct("core", "GetReceipt", "Receipt", id);
     if (!rc) return { error: `There is no receipt ${id} on ${net.label}.` };
     const [name, selfDeal] = await Promise.all([str("registry", "NameOf", rc.Issuer), bool("core", "SelfDealing", W.address || rc.Issuer, rc.Issuer)]);
@@ -363,8 +363,8 @@ const ACTIONS = {
   },
 };
 async function lineAction(f, kind) {
-  const id = f.line.trim().toUpperCase();
-  if (!/^L\d+$/.test(id)) return { error: "A credit line id looks like L1." };
+  const typed = f.line.trim().toUpperCase(), id = /^\d+$/.test(typed) ? "L" + typed : typed;
+  if (!/^L\d+$/.test(id)) return { error: "A credit line id is the letter L and a number, e.g. L1. You can also type just the number." };
   const raw = await str("core", "Line", id);
   if (!raw) return { error: `There is no credit line ${id} on ${net.label}.` };
   const [lender, borrower, limit, outstanding, term, status] = raw.split("|");
