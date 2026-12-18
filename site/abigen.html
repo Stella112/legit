@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://rpc.onyx.testnets.gno.land https://rpc.gno.land; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>abigen: SDKs, agent tools and API docs for any Gno realm</title>
+<meta name="description" content="abigen reads any deployed Gno realm and generates a typed TypeScript SDK, a typed Go SDK, MCP tools for AI agents and Markdown API docs.">
+<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="landing.css?v=5">
+<link rel="stylesheet" href="docs.css?v=3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f4a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#start">Skip to the docs</a>
+<header class="nav-shell">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>Legit</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="abigen.html" aria-current="page">abigen</a>
+      <a href="https://github.com/Stella112/legit">Code</a>
+    </div>
+    <a class="btn btn-dark btn-sm" href="app.html">Use Legit</a>
+  </nav>
+</header>
+
+<main>
+  <section class="doc-hero wrap">
+    <p class="eyebrow">Legit's developer infrastructure</p>
+    <h1 class="doc-title">abi<span class="sel">gen<span class="bx" aria-hidden="true"></span></span></h1>
+    <p class="doc-lede">Point it at any deployed Gno realm. Get a <b>typed TypeScript SDK</b>, a <b>typed Go SDK</b>, <b>MCP tools for AI agents</b> and <b>API docs</b>, all from the realm's own source.</p>
+    <div class="doc-cta">
+      <a class="btn btn-lime" href="#start">Quick start</a>
+      <a class="btn btn-soft" href="https://github.com/Stella112/legit/blob/main/tools/abigen/README.md">Full reference on GitHub</a>
+      <a class="btn btn-soft" href="https://github.com/Stella112/legit/blob/main/generated/core/API.md">See generated API docs</a>
+    </div>
+
+    <figure class="pipe" aria-label="How abigen works">
+      <div class="pipe-in">
+        <p class="label">Input</p>
+        <div class="pipe-card"><b>A deployed realm</b><span>read from the chain with <code>vm/qfile</code>, or a local folder</span></div>
+        <pre class="pipe-code">// @auth anyone
+// @payable
+func Pay(cur realm, invoiceID string)</pre>
+      </div>
+      <div class="pipe-mid" aria-hidden="true"><span class="pipe-arrow"></span><span class="pipe-tool">abigen</span><span class="pipe-arrow"></span></div>
+      <div class="pipe-out">
+        <p class="label">Output</p>
+        <div class="pipe-card"><b>sdk.ts</b><span>typed TypeScript client</span></div>
+        <div class="pipe-card"><b>sdk.go + qeval.go</b><span>typed Go client for gnoclient</span></div>
+        <div class="pipe-card"><b>mcp.json</b><span>one tool per function for AI agents</span></div>
+        <div class="pipe-card"><b>API.md</b><span>every function, its access rule and a gnokey command</span></div>
+      </div>
+    </figure>
+  </section>
+
+  <div class="ticker doc-stats" aria-label="Legit's generated output">
+    <div class="doc-stats-row">
+      <span><b>5</b> Legit realms</span>
+      <span><b>46</b> reads</span>
+      <span><b>47</b> writes</span>
+      <span><b>0</b> undocumented</span>
+      <span>regenerated from <b>mainnet</b></span>
+      <span>Go SDKs pass <b>go vet</b></span>
+    </div>
+  </div>
+
+  <div class="doc-layout wrap">
+    <aside class="toc" aria-label="On this page">
+      <p class="label">On this page</p>
+      <ol id="toc">
+        <li><a href="#start">Quick start</a></li>
+        <li><a href="#what">What it generates</a></li>
+        <li><a href="#tags">Tags</a></li>
+        <li><a href="#ts">TypeScript SDK</a></li>
+        <li><a href="#go">Go SDK</a></li>
+        <li><a href="#mcp">MCP tools for agents</a></li>
+        <li><a href="#docs">API docs</a></li>
+        <li><a href="#decode">Types and decoding</a></li>
+        <li><a href="#flags">Command reference</a></li>
+        <li><a href="#security">Security model</a></li>
+        <li><a href="#tests">Testing</a></li>
+        <li><a href="#limits">Limits</a></li>
+      </ol>
+    </aside>
+
+    <article class="docbody">
+      <section id="start">
+        <p class="label">01</p>
+        <h2>Quick start</h2>
+        <p>Go 1.25 or newer. Reading a realm is free and needs no key.</p>
+        <pre><code>cd tools/abigen
+go run . -pkg gno.land/r/gnoland/wugnot -remote https://rpc.gno.land:443 -out ./out</code></pre>
+        <pre class="out"><code>gno.land/r/gnoland/wugnot: 3 reads, 5 writes, 0 skipped -&gt; ./out</code></pre>
+        <p>From a local folder, before you deploy:</p>
+        <pre><code>go run . -dir ../../gno/r/core -pkg gno.land/r/&lt;namespace&gt;/legit/core/v1 -out ./out</code></pre>
+        <p>Everything Legit ships, regenerated from a network:</p>
+        <pre><code>tools/generate.sh mainnet          # or: onyx
+tools/generate.sh mainnet source   # read gno/ instead of the chain</code></pre>
+      </section>
+
+      <section id="what">
+        <p class="label">02</p>
+        <h2>What it generates</h2>
+        <p>For Legit's core realm on mainnet abigen reports <code>29 reads, 25 writes, 0 skipped</code>:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>File</th><th>For</th><th>What is in it</th></tr></thead>
+          <tbody>
+            <tr><td><code>sdk.ts</code></td><td>web apps, bots</td><td>a <code>CoreClient</code> class: typed reads, struct results as interfaces, writes through a connected wallet</td></tr>
+            <tr><td><code>sdk.go</code> + <code>qeval.go</code></td><td>Go services</td><td>package <code>core</code>: typed reads, <code>gnoclient</code> writes, gas from the source, coins refused on non-payable calls</td></tr>
+            <tr><td><code>mcp.json</code></td><td>AI agents</td><td>54 tools with JSON Schema inputs and MCP annotations, plus the realm's struct types</td></tr>
+            <tr><td><code>API.md</code></td><td>people</td><td>reads, writes and types, each with its access rule and a ready <code>gnokey</code> command</td></tr>
+          </tbody>
+        </table></div>
+        <h3>How it reads a realm</h3>
+        <ul class="ticks">
+          <li>Exported top-level functions are the API. <code>Render</code> and methods are not.</li>
+          <li>A first parameter of type <code>realm</code> makes a function a <b>write</b>: it must be signed. Everything else is a <b>read</b>: free, no wallet.</li>
+          <li>Exported struct types in results, and the structs inside them, become typed records.</li>
+          <li>Named results such as <code>(sold, clones int, …)</code> become an object with those names.</li>
+          <li>Functions whose parameters cannot come from outside the chain are listed as not callable, never half-wrapped.</li>
+        </ul>
+      </section>
+
+      <section id="tags">
+        <p class="label">03</p>
+        <h2>Tags: the realm says what is safe</h2>
+        <p>A signature cannot say who may call a function, whether it takes coins or how much gas it needs. abigen never guesses: the realm says so in its doc comment.</p>
+        <pre><code><span class="c">// Pay settles an invoice on-chain: exact amount, open, unexpired.</span>
+<span class="c">// @auth anyone</span>
+<span class="c">// @payable</span>
+<span class="k">func</span> <span class="f">Pay</span>(cur realm, invoiceID string) {
+
+<span class="c">// @auth anyone, called directly</span>
+<span class="c">// @gas 200_000_000 (measured 168M through a GnoSwap route on Onyx)</span>
+<span class="k">func</span> <span class="f">PayInvoice</span>(cur realm, invoiceID, token string, maxIn int64, route string, deadline int64) {</code></pre>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Tag</th><th>Meaning</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td><code>@auth &lt;who&gt;</code></td><td>who may call it</td><td>shown on every SDK method, tool and doc entry</td></tr>
+            <tr><td><code>@public</code></td><td>anyone may call it</td><td>shown as "anyone"</td></tr>
+            <tr><td><code>@payable</code></td><td>the call may carry ugnot</td><td>the only writes that accept coins; the Go SDK and MCP tools refuse coins on any other</td></tr>
+            <tr><td><code>@gas N</code></td><td>gas to request</td><td>used by both SDKs, the MCP commands and the docs; default 50,000,000</td></tr>
+          </tbody>
+        </table></div>
+        <p class="callout">Untagged functions are labelled <b>undocumented: read the source before relying on it</b>. Every Legit function is tagged, and a test fails if one loses its tag.</p>
+      </section>
+
+      <section id="ts">
+        <p class="label">04</p>
+        <h2>TypeScript SDK</h2>
+        <p>Built on <code>@gnolang/gno-js-client</code>. Reads need no wallet; writes need one and are never signed silently.</p>
+        <pre><code><span class="k">import</span> { CoreClient } <span class="k">from</span> <span class="s">"./generated/core/sdk.ts"</span>;
+
+<span class="k">const</span> core = <span class="k">await</span> CoreClient.<span class="f">create</span>();               <span class="c">// mainnet, core/v1 by default</span>
+
+<span class="k">const</span> [receipt, ok] = <span class="k">await</span> core.<span class="f">getReceipt</span>(<span class="s">"R1"</span>);    <span class="c">// [Receipt, boolean]</span>
+receipt.Amount;  <span class="c">// 10000n   int64 becomes bigint</span>
+receipt.Kind;    <span class="c">// "invoice"</span>
+
+<span class="k">const</span> s = <span class="k">await</span> core.<span class="f">stats</span>(<span class="s">"g1…"</span>);                    <span class="c">// named results become an object</span>
+s.sold; s.clones; s.onTime;
+
+<span class="c">// writes: connect a wallet; gas comes from @gas</span>
+<span class="k">const</span> signed = <span class="k">await</span> CoreClient.<span class="f">create</span>(undefined, wallet);
+<span class="k">await</span> signed.<span class="f">pay</span>(<span class="s">"I1"</span>, { funds: <span class="y">10000</span> });            <span class="c">// @payable: PayOptions</span>
+<span class="k">await</span> signed.<span class="f">acceptLine</span>(<span class="s">"L1"</span>);                       <span class="c">// TxOptions: no funds</span></code></pre>
+        <p>Result types: <code>int64</code>/<code>uint64</code> → <code>bigint</code>, other integers → <code>number</code>, <code>bool</code> → <code>boolean</code>, <code>string</code>/<code>address</code> → <code>string</code>, realm structs → their interface. Exported helpers: <code>parseQEval</code>, one <code>decodeX</code> per struct, <code>PKG_PATH</code>, <code>DEFAULT_REMOTE</code>.</p>
+      </section>
+
+      <section id="go">
+        <p class="label">05</p>
+        <h2>Go SDK</h2>
+        <p>Built on <code>gnoclient</code>. The package is named after the realm; keep <code>qeval.go</code> next to <code>sdk.go</code>.</p>
+        <pre><code>c := core.<span class="f">New</span>(gnoClient)
+
+r, ok, err := c.<span class="f">GetReceipt</span>(<span class="s">"R1"</span>)        <span class="c">// core.Receipt, bool</span>
+st, err := c.<span class="f">Stats</span>(<span class="s">"g1…"</span>)               <span class="c">// core.StatsResult{Sold, Clones, Paid, …}</span>
+
+res, err := c.<span class="f">Pay</span>(gnoclient.BaseTxCfg{}, caller, std.MustParseCoins(<span class="s">"10000ugnot"</span>), <span class="s">"I1"</span>)
+_, err = c.<span class="f">AcceptLine</span>(cfg, caller, <span class="k">nil</span>, <span class="s">"L1"</span>)  <span class="c">// coins here would return an error: not @payable</span></code></pre>
+        <ul class="ticks">
+          <li>Struct results are real Go structs, decoded field by field, with an error if the chain sends fewer fields.</li>
+          <li><code>GasFor(fn)</code> gives the <code>@gas</code> value and a fee of 0.001 ugnot per gas; writes fill them in when <code>cfg.GasWanted</code> is zero.</li>
+          <li>All six generated Go SDKs compile and pass <code>go vet</code> inside the gno module.</li>
+        </ul>
+      </section>
+
+      <section id="mcp">
+        <p class="label">06</p>
+        <h2>MCP tools for AI agents</h2>
+        <p><code>mcp.json</code> holds one tool per function, named <code>&lt;realm&gt;_&lt;Function&gt;</code>. <code>mcp-server.mjs</code> is a dependency-free stdio MCP server for any number of them:</p>
+        <pre><code>node tools/abigen/mcp-server.mjs generated/core/mcp.json generated/registry/mcp.json</code></pre>
+        <div class="two">
+          <div>
+            <h3>Reads run, and return JSON</h3>
+            <pre class="out"><code>core_GetReceipt {"id": "R1"}
+
+[ { "ID": "R1", "Kind": "invoice",
+    "Settlement": "onchain",
+    "Amount": 10000, "Label": "N100",
+    "Status": "valid", … },
+  true ]</code></pre>
+          </div>
+          <div>
+            <h3>Writes are never sent</h3>
+            <pre class="out"><code>core_Pay {"invoiceID": "I1",
+          "send": "10000ugnot"}
+
+Not sent. Review this command, then
+run it with your own key:
+
+gnokey maketx call … -func Pay
+  -args 'I1' -send 10000ugnot …</code></pre>
+          </div>
+        </div>
+        <p>Arguments are checked against their Gno types, strings are shell-quoted, integers beyond 2<sup>53</sup> come back as strings, and <code>send</code> is accepted only by <code>@payable</code> tools.</p>
+      </section>
+
+      <section id="docs">
+        <p class="label">07</p>
+        <h2>API docs</h2>
+        <p><code>API.md</code> lists reads, writes, struct types and anything not callable from outside. Each entry has the signature with result types, the description from the source, the access rule, <code>Payable</code> and <code>Gas</code> when they apply, and a ready <code>gnokey</code> command.</p>
+        <ul class="links doc-links">
+          <li><a href="https://github.com/Stella112/legit/blob/main/generated/core/API.md">core<span>receipts, goods, levies, payments, credit · 29 reads, 25 writes</span></a></li>
+          <li><a href="https://github.com/Stella112/legit/blob/main/generated/registry/API.md">registry<span>issuers, outlets, collectors · 13 reads, 9 writes</span></a></li>
+          <li><a href="https://github.com/Stella112/legit/blob/main/generated/social/API.md">social<span>reviews, boards, reports · 2 reads, 6 writes</span></a></li>
+          <li><a href="https://github.com/Stella112/legit/blob/main/generated/bounty/API.md">bounty<span>clone bounties · 2 reads, 6 writes</span></a></li>
+          <li><a href="https://github.com/Stella112/legit/blob/main/generated/swap/API.md">swap<span>GnoSwap adapter · 1 write</span></a></li>
+          <li><a href="https://github.com/Stella112/legit/blob/main/generated/example-wugnot/API.md">example: wugnot<span>a realm Legit does not own · 3 reads, 5 writes</span></a></li>
+        </ul>
+      </section>
+
+      <section id="decode">
+        <p class="label">08</p>
+        <h2>Types and decoding</h2>
+        <p><code>vm/qeval</code> prints results as <code>(VALUE TYPE)</code>, one per line. abigen parses the whole grammar instead of matching strings:</p>
+        <pre class="out"><code>(struct{("R1" string),("invoice" string),…,(10000 int64),…} gno.land/r/…/core/v1.Receipt)
+(true bool)</code></pre>
+        <ul class="ticks">
+          <li>Go string escapes, nested structs, slices, <code>nil</code>, and the empty <code>( string)</code> some chains print.</li>
+          <li>The same grammar in Go, in the TypeScript SDK and in the MCP server, all tested on real chain output.</li>
+          <li>Malformed input is rejected, not guessed.</li>
+        </ul>
+      </section>
+
+      <section id="flags">
+        <p class="label">09</p>
+        <h2>Command reference</h2>
+        <pre><code>abigen -pkg &lt;path&gt; [-remote &lt;rpc&gt;] [-chainid &lt;id&gt;] [-dir &lt;folder&gt;] [-out &lt;folder&gt;] [-name &lt;Name&gt;]</code></pre>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Flag</th><th>Default</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>-pkg</code></td><td>required</td><td>realm path, e.g. <code>gno.land/r/gnoland/wugnot</code></td></tr>
+            <tr><td><code>-remote</code></td><td><code>https://rpc.gno.land:443</code></td><td>RPC to read from; also the SDKs' default</td></tr>
+            <tr><td><code>-chainid</code></td><td><code>gnoland-1</code></td><td>chain id in generated commands</td></tr>
+            <tr><td><code>-dir</code></td><td></td><td>read <code>.gno</code> files from a folder instead (tests ignored)</td></tr>
+            <tr><td><code>-out</code></td><td><code>./generated</code></td><td>output folder</td></tr>
+            <tr><td><code>-name</code></td><td>from the path</td><td>SDK name; <code>…/legit/core/v1</code> becomes <code>Core</code></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="security">
+        <p class="label">10</p>
+        <h2>Security model</h2>
+        <div class="cards cards-2">
+          <div class="card"><h3>No guessing</h3><p>Access rules come only from tags. Untagged functions say so everywhere.</p></div>
+          <div class="card"><h3>Reads are keyless</h3><p>Reads and writes are separated in every SDK, tool and doc.</p></div>
+          <div class="card"><h3>Nothing signs itself</h3><p>The TS SDK needs a connected wallet, the Go SDK a signer, and the MCP server only returns a command.</p></div>
+          <div class="card"><h3>Coins only where accepted</h3><p><code>@payable</code> is enforced in the Go SDK and the MCP server, not just documented.</p></div>
+        </div>
+      </section>
+
+      <section id="tests">
+        <p class="label">11</p>
+        <h2>Testing</h2>
+        <pre><code>cd tools/abigen &amp;&amp; go test ./...          # parser, tags, decoders, generators, Legit's sources
+node --test tools/abigen/qeval.test.mjs   # TS and MCP decoders, MCP server end to end</code></pre>
+        <ul class="ticks">
+          <li>Reads vs writes, named results, struct types, skipped functions, every tag.</li>
+          <li>Every Legit realm is fully tagged; swap's <code>PayInvoice</code> asks for 200M gas and takes no coins.</li>
+          <li>The decoder on real chain output and on escapes, nesting, slices and malformed input, in three languages.</li>
+          <li>The MCP server over stdio refuses coins on non-payable writes and uses each tool's gas.</li>
+        </ul>
+      </section>
+
+      <section id="limits">
+        <p class="label">12</p>
+        <h2>Limits</h2>
+        <ul class="limits">
+          <li>Arguments must be simple values: strings, integers, addresses, booleans.</li>
+          <li>Gas is not estimated: it is the <code>@gas</code> value or 50M.</li>
+          <li>Composite results the realm does not declare come back as the decoded value tree.</li>
+          <li>SDK writes are compiled and type-checked; a live SDK write is the next test to add.</li>
+          <li>The decoder lives in three tested copies, plus one inside Legit's website.</li>
+          <li>Not yet published as a standalone package.</li>
+        </ul>
+        <p class="doc-more"><a class="btn btn-dark" href="https://github.com/Stella112/legit/blob/main/tools/abigen/README.md">Read the full reference on GitHub</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer class="foot dash-foot">
+  <div class="wrap">
+    <p class="foot-title">Any realm in.</p>
+    <p class="foot-sub">SDKs, docs and agent tools out.</p>
+    <p class="foot-cta"><a class="btn btn-lime" href="https://github.com/Stella112/legit/tree/main/tools/abigen">abigen on GitHub</a><a class="btn btn-ghost-dark" href="./">Back to Legit</a></p>
+    <div class="foot-grid">
+      <div><a class="brand light" href="./"><span class="mark" aria-hidden="true"></span>Legit</a><p class="small">abigen is part of Legit, built for the Gnome Tavern Hackathon. Not affiliated with Gno.land.</p></div>
+      <ul class="foot-links">
+        <li><a href="./">Home and pack checker</a></li>
+        <li><a href="dashboard.html">Live dashboard</a></li>
+        <li><a href="app.html">Use Legit</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="docs.js?v=2"></script>
+</body>
+</html>
