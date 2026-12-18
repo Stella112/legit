@@ -2,12 +2,50 @@
 
 **Check it's real, pay the right person, turn honest trade into credit.**
 
-Legit is a commercial trust protocol on [Gno.land](https://gno.land). Its core is one shared record, the **verifiable receipt**: who issued what, for what, how it was settled, and with what proof. Product checks, market levies, payments, supplier credit, reviews and boards all write or read that receipt.
+Fake medicine, fake seed and fake levy collectors all thrive for one reason: nobody can check the record. Legit is a commercial trust protocol on [Gno.land](https://gno.land) built on one shared, public record, the **verifiable receipt**: who issued what, for what, how it was settled, and with what proof. Product checks, market levies, payments, supplier credit and reviews all write or read that receipt.
 
-- **Mainnet (gnoland-1): all seven packages are live** at [gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v1](https://gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v1). Every website wallet action ran there and was verified on chain: [docs/WALLET_EVIDENCE.md](docs/WALLET_EVIDENCE.md) (31 transactions).
-- Testnet (Onyx): [gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2). All seven packages are live there and passed GPAS.
-- Website: https://legit-wheat.vercel.app, with a wallet-free pack checker, a live dashboard and [Use Legit](https://legit-wheat.vercel.app/app.html), which pays, sells, lends and reviews through the Adena wallet with a human-readable transaction preview of every action. Reads mainnet by default; `?net=onyx` shows the testnet demo. Source in [site/](site/).
-- Demo video: `legit-demo.mp4` (2:31), uploaded with the submission
+**Live on Gno.land mainnet** · all 7 packages · [31 transactions verified on chain](docs/WALLET_EVIDENCE.md) · [website](https://legit-wheat.vercel.app) · [demo video and submission](https://dorahacks.io/build/54776)
+
+![Legit home page: Check it's real. Pay the right person. Turn honest trade into credit.](docs/images/home.jpg)
+
+## Try it in 2 minutes
+
+**1. Check a pack: free, no wallet.** Open the [pack checker](https://legit-wheat.vercel.app/#check) and press **Sold pack**. The code is hashed in your browser; only the hash goes to the chain, and the answer names the outlet that sold it.
+
+![A pack check on mainnet: Verified sale, sold by Mainnet Test Outlet (sample)](docs/images/check.jpg)
+
+**2. Watch it live.** The [dashboard](https://legit-wheat.vercel.app/dashboard.html) reads receipts, batches, alerts, seller scores, credit lines and markets straight from mainnet. No backend.
+
+![The live dashboard on mainnet](docs/images/dashboard.jpg)
+
+**3. Act with a wallet.** [Use Legit](https://legit-wheat.vercel.app/app.html) pays invoices and levies, records sales, runs supplier credit and leaves verified reviews through the Adena wallet. Every action first shows a **human-readable transaction preview** built from live chain data and the exact parameters you will sign. Known-invalid transactions are blocked before you can sign: on the right, a payment to a collector who is not authorised.
+
+![Transaction previews: a valid levy payment, and the same payment to an unauthorised collector, blocked](docs/images/wallet.jpg)
+
+**4. Verify it yourself.** Every receipt is public. This is a real mainnet payment made through the website ([on Gnoscan](https://gnoscan.io/transactions/details?txhash=3fSUQlKNxNY1Tep3u2mXsVULsxkDUqyJww5u6%2FYgKR4%3D)), and the receipt it wrote, read live on the home page:
+
+![Receipt R1, read live from mainnet](docs/images/receipt.jpg)
+
+![The payment on Gnoscan: Success, function Pay, 10,000 ugnot](docs/images/explorer.jpg)
+
+**5. Build on it.** [abigen](https://legit-wheat.vercel.app/abigen.html) turns any deployed realm, Legit's or anyone's, into typed TypeScript and Go SDKs, MCP tools for AI agents and API docs. Agents can read and prepare transactions; they can never sign. Full reference: [tools/abigen/README.md](tools/abigen/README.md).
+
+![The abigen documentation page](docs/images/abigen.jpg)
+
+## Links
+
+| | |
+| --- | --- |
+| Mainnet (gnoland-1) | [gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v1](https://gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v1) |
+| Mainnet evidence | [docs/WALLET_EVIDENCE.md](docs/WALLET_EVIDENCE.md): 12 wallet actions, 6 blocked cases, 31 verified hashes, screenshots |
+| Testnet (Onyx) demo | [core/v2](https://onyx.testnets.gno.land/r/g1ktlhgfn5rs6g3knqettqdyufjv3d8f376ful4m/legit/core/v2), with the GnoSwap payment ([on Gnoscan](https://gnoscan.io/transactions/details?txhash=lgiBIPj0ZwD6TJLToyujwSEAr58BY%2BW%2BagtlV%2FPHgiY%3D&chainId=onyx-1)) |
+| Website | [legit-wheat.vercel.app](https://legit-wheat.vercel.app) (reads mainnet; add `?net=onyx` for the testnet demo) |
+| Use Legit (wallet) | [legit-wheat.vercel.app/app.html](https://legit-wheat.vercel.app/app.html) |
+| Dashboard | [legit-wheat.vercel.app/dashboard.html](https://legit-wheat.vercel.app/dashboard.html) |
+| abigen | [website page](https://legit-wheat.vercel.app/abigen.html) · [reference](tools/abigen/README.md) · [generated API docs](generated/core/API.md) |
+| Demo video and submission | [DoraHacks](https://dorahacks.io/build/54776) |
+
+All issuers, outlets and batches are **sample data**, not real companies.
 
 ## The problem
 
@@ -189,6 +227,18 @@ The bot hashes codes itself, keeps no message logs, and holds no key. Its seller
 - If a supplier is revoked, its dealers cannot repay on-chain until it is restored.
 - The registry admin is a single key.
 - All issuers in the demo are samples, not real organisations.
+
+## What's next
+
+Legit already runs end to end on mainnet. What would take it from a working protocol to a working service:
+
+1. **A real pilot.** One market office and one pharmacy group as registered issuers instead of samples: their levies, their batches, their outlets. The protocol needs no change for this; the work is onboarding and labels.
+2. **Reach people without smartphones.** Put the Telegram bot live, and add an SMS or USSD check so a shopper with a feature phone can verify a pack. The check is already a free read, so this is a gateway, not a protocol change.
+3. **Naira settlement.** Swap GNOT for a naira stablecoin or a price feed as soon as one exists on Gno.land; until then the naira figure stays an issuer-entered label, clearly marked.
+4. **Close the two open tests.** A payment signed in the Adena extension itself, and the GnoSwap route exercised on mainnet (it is live there; so far it has only run on Onyx).
+5. **On-chain clear signing (planned).** Move the transaction-preview rules from the website into a realm, so any wallet can show the same human-readable preview before signing.
+6. **abigen as a standalone tool.** Publish it as its own Go module and npm package, estimate gas by simulation, support struct and list arguments, and add live SDK write tests.
+7. **Before real money: an external security review**, and a multi-signature registry admin in place of the single key.
 
 ## Credits
 
