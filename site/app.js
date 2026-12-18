@@ -40,6 +40,7 @@ async function liveReceipt() {
       dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d;
     }));
     $("rc-title").textContent = "Receipt " + net.receipt;
+    const who = (f.issuer || "").replace(/\s*\(g1[0-9a-z]+\)$/, ""); if (who && $("rc-who")) $("rc-who").textContent = who;
     live.textContent = "live";
   } catch {
     live.textContent = "example"; live.classList.add("off");
